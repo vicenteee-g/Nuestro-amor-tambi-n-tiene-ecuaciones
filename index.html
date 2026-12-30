@@ -1,0 +1,2963 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nuestro amor también tiene nuestras ecuaciones</title>
+    <style>
+        /* Reset y variables de diseño */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --bg-top: #fff5f7;
+            --bg-bot: #ffffff;
+            --card: #ffffff;
+            --slate-900: #1e293b;
+            --slate-700: #334155;
+            --slate-600: #475569;
+            --slate-500: #64748b;
+            --slate-300: #cbd5e1;
+            --slate-200: #e2e8f0;
+            --slate-100: #f1f5f9;
+            --rose-50: #fff1f2;
+            --rose-100: #ffe4e6;
+            --rose-200: #fecdd3;
+            --rose-300: #fda4af;
+            --rose-500: #f43f5e;
+            --rose-600: #e11d48;
+            --rose-700: #be123c;
+            --rose-800: #9f1239;
+            --ok-bg: #ecfdf5;
+            --ok-border: #a7f3d0;
+            --ok-text: #047857;
+            --warn-bg: #fffbeb;
+            --warn-border: #fde68a;
+            --warn-text: #b45309;
+            --shadow-card: 0 20px 48px -22px rgba(225, 29, 72, 0.16), 0 8px 24px -10px rgba(30, 41, 59, 0.07);
+            --shadow-btn: 0 8px 20px -6px rgba(225, 29, 72, 0.44);
+        }
+
+        html, body {
+            width: 100%;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background: linear-gradient(170deg, var(--bg-top) 0%, #fff9fa 45%, var(--bg-bot) 100%);
+            color: var(--slate-900);
+            line-height: 1.45;
+            -webkit-font-smoothing: antialiased;
+            padding: 1rem 0.75rem 2.5rem;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 720px;
+            margin: 0 auto;
+        }
+
+        .main-card {
+            background: var(--card);
+            border: 1px solid rgba(254, 205, 211, 0.85);
+            border-radius: 1.5rem;
+            padding: 1.35rem 1rem 1.75rem;
+            box-shadow: var(--shadow-card);
+        }
+
+        @media (min-width: 560px) {
+            body {
+                padding: 2rem 1.25rem 2.8rem;
+            }
+            .main-card {
+                padding: 2rem 2rem 2.25rem;
+            }
+        }
+
+        /* Encabezado con corazones SVG animados como paréntesis */
+        .header {
+            text-align: center;
+            margin-bottom: 1.1rem;
+        }
+
+        .title {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.46rem;
+            font-size: clamp(1.06rem, 3.9vw, 1.65rem);
+            font-weight: 700;
+            color: var(--slate-900);
+            letter-spacing: -0.02em;
+            line-height: 1.28;
+            margin-bottom: 0.9rem;
+        }
+
+        .heart-paren {
+            width: clamp(1.08rem, 3.6vw, 1.48rem);
+            height: clamp(1.08rem, 3.6vw, 1.48rem);
+            flex-shrink: 0;
+            fill: var(--rose-600);
+            transform-origin: center;
+            animation: heart-pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes heart-pulse {
+            0%, 100% { transform: scale(1); }
+            16% { transform: scale(1.16); }
+            32% { transform: scale(1); }
+            48% { transform: scale(1.1); }
+            72% { transform: scale(1); }
+        }
+
+        /* Tarjeta de fórmula activa */
+        .formula-card {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 0.28rem;
+            background: #fffafb;
+            border: 1px solid var(--rose-200);
+            border-radius: 1rem;
+            padding: 0.7rem 1.15rem;
+            min-height: 2.9rem;
+            max-width: 100%;
+            box-shadow: 0 4px 14px -8px rgba(225, 29, 72, 0.16);
+        }
+
+        .formula-meta {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+        }
+
+        .formula-meta.hidden {
+            display: none;
+        }
+
+        .preset-badge {
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: var(--rose-600);
+            background: var(--rose-50);
+            border: 1px solid var(--rose-200);
+            border-radius: 999px;
+            padding: 0.14rem 0.65rem;
+            letter-spacing: 0.02em;
+        }
+
+        .preset-subtitle {
+            font-size: 0.74rem;
+            font-style: italic;
+            color: var(--slate-500);
+        }
+
+        .formula-text {
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: clamp(0.9rem, 3.1vw, 1.18rem);
+            color: var(--slate-900);
+            max-width: 100%;
+            overflow-x: auto;
+            white-space: nowrap;
+            padding: 0.04rem 0.1rem;
+        }
+
+        .formula-text.empty-msg {
+            font-family: system-ui, -apple-system, sans-serif;
+            font-size: 0.9rem;
+            color: var(--slate-500);
+            white-space: normal;
+        }
+
+        .formula-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 0.22rem;
+            text-align: left;
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: clamp(0.75rem, 2.6vw, 0.9rem);
+            color: var(--slate-900);
+            padding-top: 0.12rem;
+            max-width: 100%;
+            overflow-x: auto;
+        }
+
+        .formula-line {
+            display: flex;
+            align-items: baseline;
+            gap: 0.4rem;
+            white-space: nowrap;
+        }
+
+        .formula-line-tag {
+            display: inline-block;
+            font-family: system-ui, -apple-system, sans-serif;
+            font-size: 0.73rem;
+            font-weight: 700;
+            color: var(--rose-600);
+            min-width: 4.5rem;
+        }
+
+        /* Plano cartesiano 1:1 */
+        .canvas-shell {
+            position: relative;
+            width: 100%;
+            max-width: 540px;
+            aspect-ratio: 1 / 1;
+            margin: 0 auto;
+            border-radius: 1rem;
+            border: 1px solid var(--slate-200);
+            background: #ffffff;
+            overflow: hidden;
+            box-shadow: inset 0 1px 4px rgba(15, 23, 42, 0.04);
+            transition: border-color 0.25s ease, background-color 0.25s ease;
+        }
+
+        .canvas-shell.night {
+            border-color: #312e81;
+            background: #0b1021;
+            box-shadow: 0 14px 32px -12px rgba(11, 16, 33, 0.55);
+        }
+
+        #cartesianCanvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            cursor: grab;
+            touch-action: none;
+        }
+
+        #cartesianCanvas.dragging {
+            cursor: grabbing;
+        }
+
+        .zoom-controls {
+            position: absolute;
+            right: 0.65rem;
+            bottom: 0.65rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.2rem;
+            background: rgba(255, 255, 255, 0.94);
+            border: 1px solid var(--slate-200);
+            border-radius: 0.7rem;
+            padding: 0.18rem;
+            box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08);
+        }
+
+        .canvas-shell.night .zoom-controls {
+            background: rgba(11, 16, 33, 0.85);
+            border-color: rgba(148, 163, 184, 0.3);
+        }
+
+        .zoom-btn {
+            font-family: inherit;
+            font-size: 0.86rem;
+            font-weight: 700;
+            min-width: 1.8rem;
+            height: 1.8rem;
+            padding: 0 0.45rem;
+            border: none;
+            border-radius: 0.48rem;
+            background: transparent;
+            color: var(--slate-700);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.14s ease, color 0.14s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .zoom-btn:hover {
+            background: var(--rose-50);
+            color: var(--rose-600);
+        }
+
+        .canvas-shell.night .zoom-btn {
+            color: #e2e8f0;
+        }
+
+        .canvas-shell.night .zoom-btn:hover {
+            background: rgba(244, 63, 94, 0.24);
+            color: #fda4af;
+        }
+
+        .zoom-btn.center-btn {
+            font-size: 0.72rem;
+            font-weight: 600;
+            padding: 0 0.55rem;
+        }
+
+        /* Notice inline */
+        .notice-box {
+            width: 100%;
+            max-width: 540px;
+            margin: 0.75rem auto 0;
+            font-size: 0.82rem;
+            text-align: center;
+            border-radius: 0.7rem;
+            padding: 0.5rem 0.85rem;
+            border: 1px solid transparent;
+        }
+
+        .notice-box.hidden {
+            display: none;
+        }
+
+        .notice-box.warn {
+            color: var(--warn-text);
+            background: var(--warn-bg);
+            border-color: var(--warn-border);
+        }
+
+        .notice-box.error {
+            color: var(--rose-700);
+            background: var(--rose-50);
+            border-color: var(--rose-200);
+        }
+
+        .notice-box.success {
+            color: var(--ok-text);
+            background: var(--ok-bg);
+            border-color: var(--ok-border);
+        }
+
+        /* Botones principales */
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.65rem;
+            margin-top: 1.05rem;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.45rem;
+            font-family: inherit;
+            font-size: 0.94rem;
+            font-weight: 600;
+            border-radius: 0.85rem;
+            padding: 0.7rem 1.5rem;
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: transform 0.12s ease, background-color 0.15s ease, filter 0.15s ease;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .btn:active {
+            transform: scale(0.96);
+        }
+
+        .btn-primary {
+            color: #ffffff;
+            background: linear-gradient(135deg, var(--rose-500) 0%, var(--rose-700) 100%);
+            box-shadow: var(--shadow-btn);
+        }
+
+        .btn-primary:hover {
+            filter: brightness(0.95);
+        }
+
+        .btn-secondary {
+            color: var(--slate-700);
+            background: #ffffff;
+            border-color: var(--slate-300);
+        }
+
+        .btn-secondary:hover {
+            background: var(--slate-100);
+        }
+
+        /* Panel dinámico del parámetro 'a' */
+        .param-panel {
+            width: 100%;
+            max-width: 540px;
+            margin: 1rem auto 0;
+            padding: 0.88rem 1rem 0.8rem;
+            background: var(--rose-50);
+            border: 1px solid var(--rose-200);
+            border-radius: 0.95rem;
+        }
+
+        .param-panel.hidden {
+            display: none;
+        }
+
+        .param-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+            font-size: 0.84rem;
+            font-weight: 600;
+            color: var(--rose-700);
+        }
+
+        .param-value {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.82rem;
+            font-weight: 700;
+            background: #ffffff;
+            color: var(--rose-600);
+            border: 1px solid var(--rose-200);
+            border-radius: 0.45rem;
+            padding: 0.14rem 0.56rem;
+        }
+
+        .param-controls {
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+        }
+
+        .param-caption {
+            margin-top: 0.45rem;
+            font-size: 0.74rem;
+            color: var(--rose-800);
+            text-align: center;
+        }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 0.44rem;
+            border-radius: 999px;
+            background: var(--rose-200);
+            outline: none;
+            cursor: pointer;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 1.18rem;
+            height: 1.18rem;
+            border-radius: 50%;
+            background: var(--rose-600);
+            border: 2px solid #ffffff;
+            box-shadow: 0 2px 6px rgba(225, 29, 72, 0.4);
+            cursor: pointer;
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 1.18rem;
+            height: 1.18rem;
+            border-radius: 50%;
+            background: var(--rose-600);
+            border: 2px solid #ffffff;
+            box-shadow: 0 2px 6px rgba(225, 29, 72, 0.4);
+            cursor: pointer;
+        }
+
+        .btn-toggle {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.46rem 0.88rem;
+            border-radius: 0.65rem;
+            background: #ffffff;
+            border: 1px solid var(--rose-200);
+            color: var(--rose-600);
+            font-family: inherit;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: background-color 0.15s ease;
+        }
+
+        .btn-toggle:hover {
+            background: var(--rose-100);
+        }
+
+        /* 7 Presets */
+        .presets-section {
+            width: 100%;
+            max-width: 540px;
+            margin: 1.25rem auto 0;
+            padding-top: 1.05rem;
+            border-top: 1px solid var(--rose-100);
+        }
+
+        .section-label {
+            display: block;
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--slate-500);
+            margin-bottom: 0.6rem;
+            text-align: center;
+        }
+
+        .preset-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.44rem;
+        }
+
+        .preset-chip {
+            font-family: inherit;
+            font-size: 0.81rem;
+            font-weight: 500;
+            padding: 0.46rem 0.88rem;
+            border-radius: 999px;
+            border: 1px solid var(--slate-200);
+            background: var(--slate-100);
+            color: var(--slate-700);
+            cursor: pointer;
+            transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .preset-chip:hover {
+            background: var(--rose-50);
+            border-color: var(--rose-200);
+            color: var(--rose-600);
+        }
+
+        .preset-chip:active {
+            transform: scale(0.96);
+        }
+
+        .preset-chip.active {
+            background: linear-gradient(135deg, var(--rose-500) 0%, var(--rose-600) 100%);
+            border-color: var(--rose-600);
+            color: #ffffff;
+            font-weight: 600;
+            box-shadow: 0 3px 10px -2px rgba(225, 29, 72, 0.38);
+        }
+
+        /* Panel "Probar otra ecuación" ultra limpio */
+        .custom-section {
+            width: 100%;
+            max-width: 540px;
+            margin: 1.15rem auto 0;
+            padding-top: 1rem;
+            border-top: 1px solid var(--slate-100);
+        }
+
+        .custom-form {
+            display: flex;
+            flex-direction: column;
+            gap: 0.55rem;
+        }
+
+        @media (min-width: 480px) {
+            .custom-form {
+                flex-direction: row;
+                align-items: center;
+            }
+        }
+
+        .eq-input {
+            flex: 1;
+            width: 100%;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.86rem;
+            color: var(--slate-900);
+            background: #f8fafc;
+            border: 1px solid var(--slate-200);
+            border-radius: 0.78rem;
+            padding: 0.7rem 0.9rem;
+            outline: none;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+        }
+
+        .eq-input:focus {
+            background: #ffffff;
+            border-color: var(--rose-300);
+            box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.16);
+        }
+
+        .btn-plot {
+            font-family: inherit;
+            font-size: 0.92rem;
+            font-weight: 600;
+            color: #ffffff;
+            background: linear-gradient(135deg, var(--rose-500) 0%, var(--rose-600) 100%);
+            border: 1px solid var(--rose-600);
+            border-radius: 0.78rem;
+            padding: 0.7rem 1.35rem;
+            cursor: pointer;
+            box-shadow: 0 4px 12px -4px rgba(225, 29, 72, 0.42);
+            transition: filter 0.15s ease, transform 0.12s ease;
+            flex-shrink: 0;
+        }
+
+        .btn-plot:hover {
+            filter: brightness(0.95);
+        }
+
+        .btn-plot:active {
+            transform: scale(0.96);
+        }
+
+        .feedback-box {
+            margin-top: 0.55rem;
+            font-size: 0.8rem;
+            border-radius: 0.65rem;
+            padding: 0.5rem 0.8rem;
+            border: 1px solid transparent;
+            text-align: center;
+            word-break: break-word;
+        }
+
+        .feedback-box.hidden {
+            display: none;
+        }
+
+        .feedback-box.error {
+            color: var(--rose-700);
+            background: var(--rose-50);
+            border-color: var(--rose-200);
+        }
+
+        .feedback-box.success {
+            color: var(--ok-text);
+            background: var(--ok-bg);
+            border-color: var(--ok-border);
+        }
+
+        .feedback-box.warn {
+            color: var(--warn-text);
+            background: var(--warn-bg);
+            border-color: var(--warn-border);
+        }
+    </style>
+</head>
+<body>
+    <main class="container">
+        <section class="main-card">
+            <!-- Encabezado con corazones animados como paréntesis -->
+            <header class="header">
+                <h1 class="title">
+                    <svg class="heart-paren" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                    </svg>
+                    <span>Nuestro amor también tiene nuestras ecuaciones</span>
+                    <svg class="heart-paren" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                    </svg>
+                </h1>
+
+                <!-- Tarjeta de fórmula activa (inicia vacía con mensaje neutro) -->
+                <div class="formula-card">
+                    <div id="formulaMeta" class="formula-meta hidden">
+                        <span id="presetBadge" class="preset-badge"></span>
+                        <span id="presetSubtitle" class="preset-subtitle"></span>
+                    </div>
+                    <div id="formulaDisplay" class="formula-text empty-msg">Elige una ecuación o escribe la tuya para comenzar</div>
+                </div>
+            </header>
+
+            <!-- Plano cartesiano 1:1 con controles de zoom -->
+            <div id="canvasShell" class="canvas-shell">
+                <canvas id="cartesianCanvas"></canvas>
+                <div class="zoom-controls" aria-label="Controles de zoom">
+                    <button id="zoomInBtn" type="button" class="zoom-btn" title="Acercar">+</button>
+                    <button id="zoomOutBtn" type="button" class="zoom-btn" title="Alejar">&minus;</button>
+                    <button id="zoomResetBtn" type="button" class="zoom-btn center-btn" title="Centrar vista">Centrar</button>
+                </div>
+            </div>
+
+            <!-- Aviso inline suave -->
+            <div id="noticeBox" class="notice-box hidden" role="status" aria-live="polite"></div>
+
+            <!-- Botones principales -->
+            <div class="actions">
+                <button id="runBtn" type="button" class="btn btn-primary">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d="M8 5v14l11-7z"/>
+                    </svg>
+                    <span>Ejecutar</span>
+                </button>
+                <button id="resetBtn" type="button" class="btn btn-secondary">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                        <path d="M3 3v5h5"/>
+                    </svg>
+                    <span>Reiniciar</span>
+                </button>
+            </div>
+
+            <!-- Panel dinámico del parámetro 'a' (oculto inicialmente) -->
+            <div id="paramPanel" class="param-panel hidden">
+                <div class="param-header">
+                    <label for="paramSlider">Par&aacute;metro a</label>
+                    <span id="paramValue" class="param-value">a = 10.0</span>
+                </div>
+                <div class="param-controls">
+                    <input id="paramSlider" type="range" min="0" max="20" step="0.1" value="10">
+                    <button id="toggleAnimBtn" type="button" class="btn-toggle">
+                        <span id="toggleAnimIcon">&#9654;</span>
+                        <span id="toggleAnimLabel">Animar</span>
+                    </button>
+                </div>
+                <div id="paramCaption" class="param-caption"></div>
+            </div>
+
+            <!-- 7 botones rápidos nativos -->
+            <div class="presets-section">
+                <span class="section-label">Ecuaciones</span>
+                <div class="preset-row">
+                    <button type="button" class="preset-chip" data-preset="corazon">Coraz&oacute;n</button>
+                    <button type="button" class="preset-chip" data-preset="onda_amor">Onda de amor</button>
+                    <button type="button" class="preset-chip" data-preset="rosa">T&uacute; eres mi flor</button>
+                    <button type="button" class="preset-chip" data-preset="te_amo">Te amo</button>
+                    <button type="button" class="preset-chip" data-preset="parametrico">Amor eterno</button>
+                    <button type="button" class="preset-chip" data-preset="flecha">Flecha de Cupido</button>
+                    <button type="button" class="preset-chip" data-preset="constelacion">Nuestro amor visto en el espacio</button>
+                </div>
+            </div>
+
+            <!-- Panel "Probar otra ecuación" ultra limpio -->
+            <div class="custom-section">
+                <span class="section-label">Probar otra ecuaci&oacute;n</span>
+                <form id="customForm" class="custom-form" novalidate>
+                    <input
+                        id="equationInput"
+                        class="eq-input"
+                        type="text"
+                        autocomplete="off"
+                        spellcheck="false"
+                        placeholder="Escribe una ecuación aquí..."
+                    >
+                    <button id="plotBtn" type="submit" class="btn-plot">Graficar</button>
+                </form>
+                <div id="feedbackBox" class="feedback-box hidden" role="status" aria-live="polite"></div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        (function () {
+            'use strict';
+
+            /* ================================================================
+               1. Referencias del DOM (verificadas 1:1 con el HTML)
+            ================================================================ */
+            var canvasShell = document.getElementById('canvasShell');
+            var canvas = document.getElementById('cartesianCanvas');
+            var ctx = canvas.getContext('2d');
+            var formulaMeta = document.getElementById('formulaMeta');
+            var presetBadge = document.getElementById('presetBadge');
+            var presetSubtitle = document.getElementById('presetSubtitle');
+            var formulaDisplay = document.getElementById('formulaDisplay');
+            var noticeBox = document.getElementById('noticeBox');
+            var runBtn = document.getElementById('runBtn');
+            var resetBtn = document.getElementById('resetBtn');
+            var zoomInBtn = document.getElementById('zoomInBtn');
+            var zoomOutBtn = document.getElementById('zoomOutBtn');
+            var zoomResetBtn = document.getElementById('zoomResetBtn');
+            var paramPanel = document.getElementById('paramPanel');
+            var paramSlider = document.getElementById('paramSlider');
+            var paramValue = document.getElementById('paramValue');
+            var paramCaption = document.getElementById('paramCaption');
+            var toggleAnimBtn = document.getElementById('toggleAnimBtn');
+            var toggleAnimIcon = document.getElementById('toggleAnimIcon');
+            var toggleAnimLabel = document.getElementById('toggleAnimLabel');
+            var presetChips = document.querySelectorAll('.preset-chip');
+            var customForm = document.getElementById('customForm');
+            var equationInput = document.getElementById('equationInput');
+            var feedbackBox = document.getElementById('feedbackBox');
+
+            /* ================================================================
+               2. Canvases offscreen y cachés geométricas
+            ================================================================ */
+            var heartMaskCanvas = document.createElement('canvas');
+            var heartMaskCtx = heartMaskCanvas.getContext('2d');
+            var heartMaskReady = false;
+
+            var teAmoMaskCanvas = document.createElement('canvas');
+            var teAmoMaskCtx = teAmoMaskCanvas.getContext('2d');
+            var teAmoMaskReady = false;
+
+            var customMaskCanvas = document.createElement('canvas');
+            var customMaskCtx = customMaskCanvas.getContext('2d');
+            var customMaskCacheKey = '';
+
+            var implicitHeartSegments = null;
+            var bgStars = null;
+
+            /* ================================================================
+               3. Utilidades matemáticas seguras (sin **, sin eval)
+            ================================================================ */
+            function cbrtSigned(v) {
+                if (v < 0) return -Math.pow(-v, 1 / 3);
+                return Math.pow(v, 1 / 3);
+            }
+
+            function safePow(base, exp) {
+                if (typeof base !== 'number' || typeof exp !== 'number' || !isFinite(base) || !isFinite(exp)) {
+                    return NaN;
+                }
+                if (base >= 0) {
+                    return Math.pow(base, exp);
+                }
+                if (Math.abs(exp - Math.round(exp)) < 1e-9) {
+                    return Math.pow(base, Math.round(exp));
+                }
+                /* Fracciones p/q con denominador impar q (ej. 1/3, 2/3) */
+                for (var q = 3; q <= 21; q += 2) {
+                    var p = exp * q;
+                    var rp = Math.round(p);
+                    if (Math.abs(p - rp) < 1e-6) {
+                        var mag = Math.pow(Math.abs(base), rp / q);
+                        return (Math.abs(rp) % 2 === 0) ? mag : -mag;
+                    }
+                }
+                return NaN;
+            }
+
+            function implicitHeartFn(x, y) {
+                return Math.pow(x * x + y * y - 1, 3) - x * x * Math.pow(y, 3);
+            }
+
+            /* ================================================================
+               4. Motor matemático puro JS (Tokenizer + Parser + Evaluador AST)
+                  Sin eval(), sin new Function(), sin lookbehind
+            ================================================================ */
+            var KNOWN_FUNCTIONS = {
+                sin: true, cos: true, tan: true,
+                abs: true, sqrt: true, cbrt: true,
+                ln: true, log: true, exp: true,
+                floor: true, ceil: true, round: true
+            };
+
+            var WORD_LIST = [
+                'floor', 'round', 'theta',
+                'sqrt', 'cbrt', 'ceil',
+                'sin', 'cos', 'tan', 'abs', 'log', 'exp', 'tau',
+                'ln', 'pi'
+            ];
+
+            function normalizeMathText(input) {
+                var s = String(input || '');
+                s = s.replace(/[\u200B-\u200D\uFEFF\u00A0]/g, ' ');
+                s = s.replace(/\u2212|\u2013|\u2014/g, '-');
+                s = s.replace(/\u00D7|\u00B7|\u2022/g, '*');
+                s = s.replace(/\u00F7/g, '/');
+                s = s.replace(/\u03C0/g, 'pi');
+                s = s.replace(/\u03B8/g, 'theta');
+                s = s.replace(/\u2264/g, '<=');
+                s = s.replace(/\u2265/g, '>=');
+                s = s.replace(/\u00B2/g, '^2');
+                s = s.replace(/\u00B3/g, '^3');
+                s = s.replace(/\u2074/g, '^4');
+                s = s.replace(/\u221A\s*\(/g, 'sqrt(');
+                s = s.replace(/\u221B\s*\(/g, 'cbrt(');
+                s = s.replace(/\u221A([0-9a-zA-Z]+)/g, 'sqrt($1)');
+                return s.trim();
+            }
+
+            function matchWordAt(s, idx, word) {
+                if (idx + word.length > s.length) return false;
+                return s.slice(idx, idx + word.length).toLowerCase() === word;
+            }
+
+            function tokenizeExpr(raw) {
+                var s = normalizeMathText(raw).replace(/\s+/g, '');
+                var rawTokens = [];
+                var i = 0;
+
+                while (i < s.length) {
+                    var ch = s.charAt(i);
+
+                    if ((ch >= '0' && ch <= '9') || ch === '.') {
+                        var numStr = '';
+                        var dots = 0;
+                        while (i < s.length) {
+                            var nc = s.charAt(i);
+                            if (nc >= '0' && nc <= '9') {
+                                numStr += nc;
+                                i++;
+                            } else if (nc === '.' && dots === 0) {
+                                numStr += nc;
+                                dots++;
+                                i++;
+                            } else {
+                                break;
+                            }
+                        }
+                        if (numStr === '.') {
+                            throw new Error('Numero incompleto "." en la ecuacion.');
+                        }
+                        var numVal = parseFloat(numStr);
+                        if (!isFinite(numVal)) {
+                            throw new Error('Numero no valido: ' + numStr);
+                        }
+                        rawTokens.push({ type: 'num', value: numVal });
+                        continue;
+                    }
+
+                    if (ch === '+' || ch === '-' || ch === '*' || ch === '/' || ch === '^') {
+                        rawTokens.push({ type: 'op', value: ch });
+                        i++;
+                        continue;
+                    }
+
+                    if (ch === '(' || ch === ')') {
+                        rawTokens.push({ type: 'paren', value: ch });
+                        i++;
+                        continue;
+                    }
+
+                    if ((ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z')) {
+                        var matched = null;
+                        for (var f = 0; f < WORD_LIST.length; f++) {
+                            var word = WORD_LIST[f];
+                            if (matchWordAt(s, i, word)) {
+                                if (KNOWN_FUNCTIONS[word]) {
+                                    matched = { type: 'fn', value: word, len: word.length };
+                                } else if (word === 'pi') {
+                                    matched = { type: 'num', value: Math.PI, len: 2 };
+                                } else if (word === 'tau') {
+                                    matched = { type: 'num', value: Math.PI * 2, len: 3 };
+                                } else if (word === 'theta') {
+                                    matched = { type: 'var', value: 't', len: 5 };
+                                }
+                                break;
+                            }
+                        }
+
+                        if (matched) {
+                            rawTokens.push({ type: matched.type, value: matched.value });
+                            i += matched.len;
+                            continue;
+                        }
+
+                        var lower = ch.toLowerCase();
+                        if (lower === 'e') {
+                            rawTokens.push({ type: 'num', value: Math.E });
+                            i++;
+                            continue;
+                        }
+                        if (lower === 'x' || lower === 'y' || lower === 'a' || lower === 't' || lower === 'r') {
+                            rawTokens.push({ type: 'var', value: lower });
+                            i++;
+                            continue;
+                        }
+
+                        throw new Error('No se reconocio el simbolo "' + ch + '".');
+                    }
+
+                    throw new Error('Caracter no valido: "' + ch + '".');
+                }
+
+                /* Multiplicacion implicita */
+                var out = [];
+                for (var j = 0; j < rawTokens.length; j++) {
+                    var cur = rawTokens[j];
+                    if (j > 0) {
+                        var prev = rawTokens[j - 1];
+                        var prevEndsVal =
+                            prev.type === 'num' ||
+                            prev.type === 'var' ||
+                            (prev.type === 'paren' && prev.value === ')');
+                        var curStartsVal =
+                            cur.type === 'num' ||
+                            cur.type === 'var' ||
+                            cur.type === 'fn' ||
+                            (cur.type === 'paren' && cur.value === '(');
+
+                        if (prevEndsVal && curStartsVal) {
+                            out.push({ type: 'op', value: '*' });
+                        }
+                    }
+                    out.push(cur);
+                }
+                return out;
+            }
+
+            function parseExprToAST(raw) {
+                var tokens = tokenizeExpr(raw);
+                if (tokens.length === 0) {
+                    throw new Error('La expresion esta vacia.');
+                }
+
+                var pos = 0;
+                var usedVars = {};
+
+                function peek() {
+                    return pos < tokens.length ? tokens[pos] : null;
+                }
+
+                function consume() {
+                    return tokens[pos++];
+                }
+
+                function parseAddSub() {
+                    var left = parseMulDiv();
+                    while (peek() && peek().type === 'op' && (peek().value === '+' || peek().value === '-')) {
+                        var op = consume().value;
+                        var right = parseMulDiv();
+                        left = { type: 'bin', op: op, left: left, right: right };
+                    }
+                    return left;
+                }
+
+                function parseMulDiv() {
+                    var left = parseUnary();
+                    while (peek() && peek().type === 'op' && (peek().value === '*' || peek().value === '/')) {
+                        var op = consume().value;
+                        var right = parseUnary();
+                        left = { type: 'bin', op: op, left: left, right: right };
+                    }
+                    return left;
+                }
+
+                function parseUnary() {
+                    if (peek() && peek().type === 'op' && peek().value === '-') {
+                        consume();
+                        return { type: 'unary', op: '-', arg: parseUnary() };
+                    }
+                    if (peek() && peek().type === 'op' && peek().value === '+') {
+                        consume();
+                        return parseUnary();
+                    }
+                    return parsePower();
+                }
+
+                function parsePower() {
+                    var base = parsePrimary();
+                    if (peek() && peek().type === 'op' && peek().value === '^') {
+                        consume();
+                        var exp = parseUnary();
+                        return { type: 'bin', op: '^', left: base, right: exp };
+                    }
+                    return base;
+                }
+
+                function parsePrimary() {
+                    var tok = peek();
+                    if (!tok) {
+                        throw new Error('Expresion incompleta.');
+                    }
+
+                    if (tok.type === 'num') {
+                        consume();
+                        return { type: 'num', value: tok.value };
+                    }
+
+                    if (tok.type === 'var') {
+                        consume();
+                        usedVars[tok.value] = true;
+                        return { type: 'var', name: tok.value };
+                    }
+
+                    if (tok.type === 'fn') {
+                        var fnName = consume().value;
+                        var arg;
+                        if (peek() && peek().type === 'paren' && peek().value === '(') {
+                            consume();
+                            if (!peek() || (peek().type === 'paren' && peek().value === ')')) {
+                                throw new Error('La funcion "' + fnName + '" necesita un argumento.');
+                            }
+                            arg = parseAddSub();
+                            if (!peek() || peek().type !== 'paren' || peek().value !== ')') {
+                                throw new Error('Parentesis sin cerrar en "' + fnName + '(".');
+                            }
+                            consume();
+                        } else {
+                            arg = parseUnary();
+                        }
+                        return { type: 'call', name: fnName, arg: arg };
+                    }
+
+                    if (tok.type === 'paren' && tok.value === '(') {
+                        consume();
+                        var expr = parseAddSub();
+                        if (!peek() || peek().type !== 'paren' || peek().value !== ')') {
+                            throw new Error('Parentesis sin cerrar.');
+                        }
+                        consume();
+                        return expr;
+                    }
+
+                    throw new Error('Sintaxis inesperada cerca de "' + tok.value + '".');
+                }
+
+                var ast = parseAddSub();
+                if (pos < tokens.length) {
+                    throw new Error('Sintaxis inesperada cerca de "' + tokens[pos].value + '".');
+                }
+
+                return { ast: ast, usedVars: usedVars };
+            }
+
+            function evalAST(node, env) {
+                if (node.type === 'num') return node.value;
+                if (node.type === 'var') return env[node.name] !== undefined ? env[node.name] : NaN;
+                if (node.type === 'unary') return -evalAST(node.arg, env);
+                if (node.type === 'bin') {
+                    var l = evalAST(node.left, env);
+                    var r = evalAST(node.right, env);
+                    if (node.op === '+') return l + r;
+                    if (node.op === '-') return l - r;
+                    if (node.op === '*') return l * r;
+                    if (node.op === '/') return r === 0 ? NaN : l / r;
+                    if (node.op === '^') return safePow(l, r);
+                    return NaN;
+                }
+                if (node.type === 'call') {
+                    var a0 = evalAST(node.arg, env);
+                    var n = node.name;
+                    if (n === 'sin') return Math.sin(a0);
+                    if (n === 'cos') return Math.cos(a0);
+                    if (n === 'tan') return Math.tan(a0);
+                    if (n === 'abs') return Math.abs(a0);
+                    if (n === 'sqrt') return a0 < 0 ? NaN : Math.sqrt(a0);
+                    if (n === 'cbrt') return cbrtSigned(a0);
+                    if (n === 'ln') return a0 <= 0 ? NaN : Math.log(a0);
+                    if (n === 'log') return a0 <= 0 ? NaN : (Math.log(a0) / Math.LN10);
+                    if (n === 'exp') return Math.exp(a0);
+                    if (n === 'floor') return Math.floor(a0);
+                    if (n === 'ceil') return Math.ceil(a0);
+                    if (n === 'round') return Math.round(a0);
+                    return NaN;
+                }
+                return NaN;
+            }
+
+            function splitByComparators(str) {
+                var parts = [];
+                var ops = [];
+                var buf = '';
+                var i = 0;
+                while (i < str.length) {
+                    var two = str.slice(i, i + 2);
+                    if (two === '<=' || two === '>=') {
+                        parts.push(buf.trim());
+                        ops.push(two);
+                        buf = '';
+                        i += 2;
+                        continue;
+                    }
+                    var one = str.charAt(i);
+                    if (one === '<' || one === '>') {
+                        parts.push(buf.trim());
+                        ops.push(one);
+                        buf = '';
+                        i++;
+                        continue;
+                    }
+                    buf += one;
+                    i++;
+                }
+                parts.push(buf.trim());
+                return { parts: parts, ops: ops };
+            }
+
+            function compareValues(l, op, r) {
+                if (!isFinite(l) || !isFinite(r)) return false;
+                if (op === '<=') return l <= r;
+                if (op === '<') return l < r;
+                if (op === '>=') return l >= r;
+                if (op === '>') return l > r;
+                return false;
+            }
+
+            function mergeUsedVars(target, source) {
+                for (var k in source) {
+                    if (source.hasOwnProperty(k)) target[k] = true;
+                }
+            }
+
+            function extractBraces(line) {
+                var mainParts = [];
+                var braceContents = [];
+                var i = 0;
+                var buf = '';
+                while (i < line.length) {
+                    var ch = line.charAt(i);
+                    if (ch === '{') {
+                        mainParts.push(buf);
+                        buf = '';
+                        var depth = 1;
+                        var inner = '';
+                        i++;
+                        while (i < line.length && depth > 0) {
+                            var ic = line.charAt(i);
+                            if (ic === '{') depth++;
+                            else if (ic === '}') depth--;
+                            if (depth > 0) inner += ic;
+                            i++;
+                        }
+                        if (depth !== 0) {
+                            throw new Error('Llave "{" sin cerrar.');
+                        }
+                        if (inner.trim()) braceContents.push(inner.trim());
+                        continue;
+                    }
+                    buf += ch;
+                    i++;
+                }
+                mainParts.push(buf);
+                return { main: mainParts.join(' ').trim(), braces: braceContents };
+            }
+
+            function trySplitParametricTuple(mainStr) {
+                var s = mainStr.trim();
+                if (s.length < 5 || s.charAt(0) !== '(' || s.charAt(s.length - 1) !== ')') {
+                    return null;
+                }
+                var depth = 0;
+                var topCommaIdx = -1;
+                var commaCount = 0;
+                for (var i = 0; i < s.length; i++) {
+                    var ch = s.charAt(i);
+                    if (ch === '(') {
+                        depth++;
+                    } else if (ch === ')') {
+                        depth--;
+                        if (depth === 0 && i < s.length - 1) {
+                            return null;
+                        }
+                    } else if (ch === ',' && depth === 1) {
+                        topCommaIdx = i;
+                        commaCount++;
+                    }
+                }
+                if (depth !== 0 || commaCount !== 1 || topCommaIdx === -1) {
+                    return null;
+                }
+                var xPart = s.slice(1, topCommaIdx).trim();
+                var yPart = s.slice(topCommaIdx + 1, s.length - 1).trim();
+                if (!xPart || !yPart) return null;
+                return { xRaw: xPart, yRaw: yPart };
+            }
+
+            function parseRestrictionCondition(condStr, usedVarsAccum) {
+                var res = splitByComparators(condStr);
+                if (res.ops.length === 0) {
+                    throw new Error('Restriccion sin comparacion: "' + condStr + '".');
+                }
+                var astList = [];
+                for (var i = 0; i < res.parts.length; i++) {
+                    if (!res.parts[i]) {
+                        throw new Error('Restriccion incompleta: "' + condStr + '".');
+                    }
+                    var parsed = parseExprToAST(res.parts[i]);
+                    mergeUsedVars(usedVarsAccum, parsed.usedVars);
+                    astList.push(parsed.ast);
+                }
+                var ops = res.ops;
+                return function (env) {
+                    for (var j = 0; j < ops.length; j++) {
+                        var lv = evalAST(astList[j], env);
+                        var rv = evalAST(astList[j + 1], env);
+                        if (!compareValues(lv, ops[j], rv)) return false;
+                    }
+                    return true;
+                };
+            }
+
+            function parseSingleEquation(rawLine) {
+                var normalized = normalizeMathText(rawLine);
+                if (!normalized) return null;
+
+                var extracted = extractBraces(normalized);
+                var main = extracted.main;
+                if (!main) {
+                    throw new Error('Falta la ecuacion principal antes de "{...}".');
+                }
+
+                var allVars = {};
+                var restrictions = [];
+                for (var b = 0; b < extracted.braces.length; b++) {
+                    var condList = extracted.braces[b].split(',');
+                    for (var c = 0; c < condList.length; c++) {
+                        var cs = condList[c].trim();
+                        if (cs) {
+                            restrictions.push(parseRestrictionCondition(cs, allVars));
+                        }
+                    }
+                }
+
+                function testRestrictions(env) {
+                    for (var r = 0; r < restrictions.length; r++) {
+                        if (!restrictions[r](env)) return false;
+                    }
+                    return true;
+                }
+
+                /* 1. Parametrica (x(t), y(t)) */
+                var tuple = trySplitParametricTuple(main);
+                if (tuple) {
+                    var xParsed = parseExprToAST(tuple.xRaw);
+                    var yParsed = parseExprToAST(tuple.yRaw);
+                    mergeUsedVars(allVars, xParsed.usedVars);
+                    mergeUsedVars(allVars, yParsed.usedVars);
+                    return {
+                        kind: 'parametric',
+                        raw: normalized,
+                        xAst: xParsed.ast,
+                        yAst: yParsed.ast,
+                        tMin: 0,
+                        tMax: Math.PI * 2,
+                        testRestrictions: testRestrictions,
+                        usedVars: allVars
+                    };
+                }
+
+                /* 2. Desigualdades */
+                var ineqCheck = splitByComparators(main);
+                if (ineqCheck.ops.length > 0) {
+                    var astParts = [];
+                    for (var p = 0; p < ineqCheck.parts.length; p++) {
+                        var pp = parseExprToAST(ineqCheck.parts[p]);
+                        mergeUsedVars(allVars, pp.usedVars);
+                        astParts.push(pp.ast);
+                    }
+                    return {
+                        kind: 'inequality',
+                        raw: normalized,
+                        astParts: astParts,
+                        ops: ineqCheck.ops,
+                        testRestrictions: testRestrictions,
+                        usedVars: allVars
+                    };
+                }
+
+                /* 3. Ecuacion con "=" */
+                var eqIdx = main.indexOf('=');
+                if (eqIdx !== -1) {
+                    var lhsRaw = main.slice(0, eqIdx).trim();
+                    var rhsRaw = main.slice(eqIdx + 1).trim();
+                    if (!lhsRaw || !rhsRaw) {
+                        throw new Error('Revisa ambos lados del signo "=".');
+                    }
+
+                    if (lhsRaw.toLowerCase() === 'r') {
+                        var rParsed = parseExprToAST(rhsRaw);
+                        mergeUsedVars(allVars, rParsed.usedVars);
+                        return {
+                            kind: 'polar',
+                            raw: normalized,
+                            ast: rParsed.ast,
+                            maxTheta: Math.PI * 2,
+                            testRestrictions: testRestrictions,
+                            usedVars: allVars
+                        };
+                    }
+
+                    if (lhsRaw.toLowerCase() === 'y') {
+                        var yExp = parseExprToAST(rhsRaw);
+                        mergeUsedVars(allVars, yExp.usedVars);
+                        if (!yExp.usedVars.y) {
+                            return {
+                                kind: 'explicit_y',
+                                raw: normalized,
+                                ast: yExp.ast,
+                                testRestrictions: testRestrictions,
+                                usedVars: allVars
+                            };
+                        }
+                    }
+
+                    if (lhsRaw.toLowerCase() === 'x') {
+                        var xExp = parseExprToAST(rhsRaw);
+                        mergeUsedVars(allVars, xExp.usedVars);
+                        if (!xExp.usedVars.x) {
+                            return {
+                                kind: 'explicit_x',
+                                raw: normalized,
+                                ast: xExp.ast,
+                                testRestrictions: testRestrictions,
+                                usedVars: allVars
+                            };
+                        }
+                    }
+
+                    var lhsParsed = parseExprToAST(lhsRaw);
+                    var rhsParsed = parseExprToAST(rhsRaw);
+                    mergeUsedVars(allVars, lhsParsed.usedVars);
+                    mergeUsedVars(allVars, rhsParsed.usedVars);
+                    return {
+                        kind: 'implicit',
+                        raw: normalized,
+                        lhsAst: lhsParsed.ast,
+                        rhsAst: rhsParsed.ast,
+                        testRestrictions: testRestrictions,
+                        usedVars: allVars
+                    };
+                }
+
+                /* 4. Expresion suelta f(x) */
+                var bareParsed = parseExprToAST(main);
+                mergeUsedVars(allVars, bareParsed.usedVars);
+                return {
+                    kind: 'explicit_y',
+                    raw: 'y = ' + normalized,
+                    ast: bareParsed.ast,
+                    testRestrictions: testRestrictions,
+                    usedVars: allVars
+                };
+            }
+
+            function computeAutoViewForCustom(eqs, initialA) {
+                var minX = Infinity, maxX = -Infinity;
+                var minY = Infinity, maxY = -Infinity;
+                var hasBounded = false;
+
+                for (var i = 0; i < eqs.length; i++) {
+                    var item = eqs[i];
+                    var env = { x: 0, y: 0, t: 0, a: initialA };
+
+                    if (item.kind === 'parametric') {
+                        hasBounded = true;
+                        for (var s = 0; s <= 400; s++) {
+                            var tv = item.tMin + ((item.tMax - item.tMin) * s) / 400;
+                            env.t = tv;
+                            var px = evalAST(item.xAst, env);
+                            var py = evalAST(item.yAst, env);
+                            if (isFinite(px) && isFinite(py)) {
+                                if (px < minX) minX = px;
+                                if (px > maxX) maxX = px;
+                                if (py < minY) minY = py;
+                                if (py > maxY) maxY = py;
+                            }
+                        }
+                    } else if (item.kind === 'polar') {
+                        hasBounded = true;
+                        for (var p = 0; p <= 240; p++) {
+                            var th = (item.maxTheta * p) / 240;
+                            env.t = th;
+                            var r = evalAST(item.ast, env);
+                            if (isFinite(r)) {
+                                var rx = r * Math.cos(th);
+                                var ry = r * Math.sin(th);
+                                if (rx < minX) minX = rx;
+                                if (rx > maxX) maxX = rx;
+                                if (ry < minY) minY = ry;
+                                if (ry > maxY) maxY = ry;
+                            }
+                        }
+                    }
+                }
+
+                if (hasBounded && isFinite(minX) && isFinite(maxX) && isFinite(minY) && isFinite(maxY)) {
+                    var cx = (minX + maxX) / 2;
+                    var cy = (minY + maxY) / 2;
+                    var span = Math.max(maxX - minX, maxY - minY, 2);
+                    return { cx: cx, cy: cy, halfSpan: span * 0.62 };
+                }
+
+                return { cx: 0, cy: 0, halfSpan: 4.5 };
+            }
+
+            function escapeHtml(str) {
+                return String(str)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;');
+            }
+
+            function parseEquationInput(fullText) {
+                var lines = String(fullText || '').split(/[\n;]+/);
+                var eqs = [];
+                var usesA = false;
+                var trigA = false;
+
+                for (var i = 0; i < lines.length; i++) {
+                    var line = lines[i].trim();
+                    if (!line) continue;
+                    var parsed = parseSingleEquation(line);
+                    if (parsed) {
+                        eqs.push(parsed);
+                        if (parsed.usedVars.a) {
+                            usesA = true;
+                            var low = parsed.raw.toLowerCase();
+                            if ((low.indexOf('sin(') !== -1 || low.indexOf('cos(') !== -1) && /\ba\b/.test(low)) {
+                                trigA = true;
+                            }
+                        }
+                    }
+                }
+
+                if (eqs.length === 0) {
+                    throw new Error('Escribe una ecuacion antes de presionar Graficar.');
+                }
+
+                var initialA = usesA ? (trigA ? 5 : 1) : 1;
+                var view = computeAutoViewForCustom(eqs, initialA);
+
+                var prettyLines = [];
+                for (var j = 0; j < eqs.length; j++) {
+                    prettyLines.push(
+                        escapeHtml(eqs[j].raw)
+                            .replace(/&lt;=/g, '&le;')
+                            .replace(/&gt;=/g, '&ge;')
+                            .replace(/theta/gi, '&theta;')
+                            .replace(/pi/gi, '&pi;')
+                    );
+                }
+
+                var paramCfg = null;
+                if (usesA) {
+                    if (trigA) {
+                        paramCfg = { min: 0, max: 10, step: 0.1, initial: 5, caption: 'Ajusta el deslizador a (0 a 10)' };
+                    } else {
+                        paramCfg = { min: -5, max: 5, step: 0.05, initial: 1, caption: 'Ajusta el deslizador a (-5 a 5)' };
+                    }
+                }
+
+                return {
+                    id: 'custom',
+                    name: 'Ecuación personalizada',
+                    subtitle: '',
+                    formulaHtml: eqs.length === 1 ? prettyLines[0] : '',
+                    formulaLines: eqs.length > 1 ? prettyLines.map(function (h, idx) {
+                        return { tag: (idx + 1) + '.', html: h };
+                    }) : null,
+                    raw: fullText.trim(),
+                    mode: 'custom_set',
+                    customEqs: eqs,
+                    centerX: view.cx,
+                    centerY: view.cy,
+                    halfSpan: view.halfSpan,
+                    isNight: false,
+                    paramConfig: paramCfg,
+                    duration: 1800
+                };
+            }
+
+            /* ================================================================
+               5. Los 7 Presets Nativos
+            ================================================================ */
+            var PRESETS = {
+                corazon: {
+                    id: 'corazon',
+                    name: 'Corazón',
+                    subtitle: '',
+                    formulaHtml: 'x<sup>2</sup> + (y &minus; <sup>3</sup>&radic;(x<sup>2</sup>))<sup>2</sup> &le; 1',
+                    mode: 'heart',
+                    centerX: 0,
+                    centerY: 0.25,
+                    halfSpan: 2.0,
+                    isNight: false,
+                    paramConfig: null,
+                    duration: 1750
+                },
+                onda_amor: {
+                    id: 'onda_amor',
+                    name: 'Onda de amor',
+                    subtitle: '',
+                    formulaHtml: 'y = x<sup>2/3</sup> + 0.9&radic;(3.3 &minus; x<sup>2</sup>) &middot; sin(a&pi;x)',
+                    mode: 'wave_heart',
+                    centerX: 0,
+                    centerY: 0.5,
+                    halfSpan: 2.3,
+                    isNight: false,
+                    paramConfig: {
+                        min: 0,
+                        max: 20,
+                        step: 0.1,
+                        initial: 10,
+                        caption: 'Deslizador a de 0 a 20 · Latido animado entre 1 y 18'
+                    },
+                    duration: 1900
+                },
+                rosa: {
+                    id: 'rosa',
+                    name: 'Tú eres mi flor',
+                    subtitle: '12 pétalos · Un ramo de flores eternas',
+                    formulaHtml: 'r = 4 cos(6&theta;)',
+                    mode: 'rose',
+                    centerX: 0,
+                    centerY: 0,
+                    halfSpan: 4.8,
+                    isNight: false,
+                    paramConfig: null,
+                    duration: 2250
+                },
+                te_amo: {
+                    id: 'te_amo',
+                    name: 'Te amo',
+                    subtitle: 'I \u2665 U',
+                    formulaLines: [
+                        { tag: 'Letra I:', html: 'x = &minus;3 &nbsp;{&minus;1.5 &le; y &le; 1.5}' },
+                        { tag: 'Coraz&oacute;n:', html: '(x<sup>2</sup> + y<sup>2</sup> &minus; 1)<sup>3</sup> &minus; x<sup>2</sup>&middot;y<sup>3</sup> &le; 0' },
+                        { tag: 'Letra U:', html: 'y = (x &minus; 3)<sup>4</sup> &minus; 1.5 &nbsp;{y &le; 1.5}' }
+                    ],
+                    mode: 'te_amo',
+                    centerX: 0,
+                    centerY: 0,
+                    halfSpan: 5.2,
+                    isNight: false,
+                    paramConfig: null,
+                    duration: 2450
+                },
+                parametrico: {
+                    id: 'parametrico',
+                    name: 'Amor eterno',
+                    subtitle: 'Latido infinito',
+                    formulaHtml: '(16 sin<sup>3</sup>(t), 13 cos(t) &minus; 5 cos(2t) &minus; 2 cos(3t) &minus; cos(4t))',
+                    mode: 'parametric_heart',
+                    centerX: 0,
+                    centerY: -2.5,
+                    halfSpan: 20,
+                    isNight: false,
+                    paramConfig: null,
+                    duration: 2150
+                },
+                flecha: {
+                    id: 'flecha',
+                    name: 'Flecha de Cupido',
+                    subtitle: '',
+                    formulaLines: [
+                        { tag: 'Coraz&oacute;n:', html: '(x<sup>2</sup> + y<sup>2</sup> &minus; 1)<sup>3</sup> &minus; x<sup>2</sup>&middot;y<sup>3</sup> = 0' },
+                        { tag: 'Flecha:', html: 'y = x + 0.2 &nbsp;{&minus;2+a &le; x &le; 2+a}' },
+                        { tag: 'Punta:', html: 'y = 2(x&minus;2&minus;a)+2.2 &nbsp;y&nbsp; y = 0.5(x&minus;2&minus;a)+2.2' }
+                    ],
+                    mode: 'cupid',
+                    centerX: -0.6,
+                    centerY: 0.2,
+                    halfSpan: 3.4,
+                    isNight: false,
+                    paramConfig: {
+                        min: -3,
+                        max: 0,
+                        step: 0.02,
+                        initial: -3,
+                        caption: 'Deslizador a de -3 a 0 · La flecha vuela hasta atravesar el corazón'
+                    },
+                    duration: 2350
+                },
+                constelacion: {
+                    id: 'constelacion',
+                    name: 'Nuestro amor visto en el espacio',
+                    subtitle: 'Constelación estelar · Brillando desde lo alto',
+                    formulaHtml: 'sin(x&middot;a) &middot; cos(y&middot;a) &gt; 0.5 &nbsp;{(x<sup>2</sup> + y<sup>2</sup> &minus; 1)<sup>3</sup> &minus; x<sup>2</sup>&middot;y<sup>3</sup> &le; 0}',
+                    mode: 'constellation',
+                    centerX: 0,
+                    centerY: 0.1,
+                    halfSpan: 1.85,
+                    isNight: true,
+                    paramConfig: {
+                        min: 10,
+                        max: 25,
+                        step: 0.1,
+                        initial: 15,
+                        caption: 'Deslizador a de 10 a 25 · Los puntos parpadean como estrellas'
+                    },
+                    duration: 1850
+                }
+            };
+
+            /* Estado inicial completamente limpio */
+            var DEFAULT_VIEW = { centerX: 0, centerY: 0, halfSpan: 4 };
+            var EMPTY_FORMULA_TEXT = 'Elige una ecuación o escribe la tuya para comenzar';
+
+            var currentEq = null;
+            var viewCenterX = DEFAULT_VIEW.centerX;
+            var viewCenterY = DEFAULT_VIEW.centerY;
+            var viewHalfSpan = DEFAULT_VIEW.halfSpan;
+            var progress = 0;
+            var paramA = 10;
+            var rafId = null;
+            var loopRafId = null;
+            var isLoopPlaying = false;
+            var loopClock = 0;
+            var lastLoopNow = 0;
+            var resizeTimer = null;
+
+            /* Paneo */
+            var isDragging = false;
+            var dragStartX = 0;
+            var dragStartY = 0;
+            var dragStartCenterX = 0;
+            var dragStartCenterY = 0;
+
+            /* ================================================================
+               6. Marching Squares y estrellas de fondo
+            ================================================================ */
+            function buildMarchingSquares(fn, minX, maxX, minY, maxY, res, testFn) {
+                var dx = (maxX - minX) / res;
+                var dy = (maxY - minY) / res;
+                var grid = [];
+                for (var j = 0; j <= res; j++) {
+                    var row = [];
+                    var y = minY + j * dy;
+                    for (var i = 0; i <= res; i++) {
+                        var x = minX + i * dx;
+                        var v = fn(x, y);
+                        row.push(isFinite(v) ? v : NaN);
+                    }
+                    grid.push(row);
+                }
+
+                function interp(x1, y1, v1, x2, y2, v2) {
+                    var d = v2 - v1;
+                    var t = Math.abs(d) < 1e-12 ? 0.5 : (-v1 / d);
+                    if (t < 0) t = 0;
+                    if (t > 1) t = 1;
+                    return [x1 + t * (x2 - x1), y1 + t * (y2 - y1)];
+                }
+
+                var segs = [];
+                for (var r = 0; r < res; r++) {
+                    var y0 = minY + r * dy;
+                    var y1 = y0 + dy;
+                    for (var c = 0; c < res; c++) {
+                        var v00 = grid[r][c];
+                        var v10 = grid[r][c + 1];
+                        var v11 = grid[r + 1][c + 1];
+                        var v01 = grid[r + 1][c];
+                        if (!isFinite(v00) || !isFinite(v10) || !isFinite(v11) || !isFinite(v01)) continue;
+
+                        var code = 0;
+                        if (v00 < 0) code |= 1;
+                        if (v10 < 0) code |= 2;
+                        if (v11 < 0) code |= 4;
+                        if (v01 < 0) code |= 8;
+                        if (code === 0 || code === 15) continue;
+
+                        var x0 = minX + c * dx;
+                        var x1 = x0 + dx;
+                        if (testFn && !testFn((x0 + x1) * 0.5, (y0 + y1) * 0.5)) continue;
+
+                        var b = interp(x0, y0, v00, x1, y0, v10);
+                        var ri = interp(x1, y0, v10, x1, y1, v11);
+                        var tp = interp(x0, y1, v01, x1, y1, v11);
+                        var lf = interp(x0, y0, v00, x0, y1, v01);
+
+                        if (code === 1 || code === 14) segs.push([lf, b]);
+                        else if (code === 2 || code === 13) segs.push([b, ri]);
+                        else if (code === 3 || code === 12) segs.push([lf, ri]);
+                        else if (code === 4 || code === 11) segs.push([ri, tp]);
+                        else if (code === 5) { segs.push([lf, tp]); segs.push([b, ri]); }
+                        else if (code === 6 || code === 9) segs.push([b, tp]);
+                        else if (code === 7 || code === 8) segs.push([lf, tp]);
+                        else if (code === 10) { segs.push([lf, b]); segs.push([ri, tp]); }
+                    }
+                }
+                return segs;
+            }
+
+            function ensureImplicitHeartSegments() {
+                if (implicitHeartSegments !== null) return;
+                implicitHeartSegments = buildMarchingSquares(implicitHeartFn, -1.35, 1.35, -1.2, 1.4, 140, null);
+            }
+
+            function ensureBackgroundStars() {
+                if (bgStars !== null) return;
+                var list = [];
+                var seed = 4219;
+                function rand() {
+                    seed = (seed * 16807) % 2147483647;
+                    return (seed - 1) / 2147483646;
+                }
+                for (var i = 0; i < 65; i++) {
+                    var sx = -1.75 + rand() * 3.5;
+                    var sy = -1.65 + rand() * 3.4;
+                    if (implicitHeartFn(sx, sy) > 0.08) {
+                        list.push({
+                            x: sx, y: sy,
+                            r: 0.7 + rand() * 1.15,
+                            phase: rand() * Math.PI * 2,
+                            alpha: 0.25 + rand() * 0.45
+                        });
+                    }
+                }
+                bgStars = list;
+            }
+
+            /* ================================================================
+               7. Vista 1:1 y dimensionamiento seguro HiDPI
+            ================================================================ */
+            function resetViewportToEq(eq) {
+                if (!eq) {
+                    viewCenterX = DEFAULT_VIEW.centerX;
+                    viewCenterY = DEFAULT_VIEW.centerY;
+                    viewHalfSpan = DEFAULT_VIEW.halfSpan;
+                    return;
+                }
+                viewCenterX = eq.centerX;
+                viewCenterY = eq.centerY;
+                viewHalfSpan = eq.halfSpan;
+            }
+
+            function getNiceTickStep(halfSpan) {
+                var full = halfSpan * 2;
+                var raw = full / 7;
+                if (raw <= 0.25) return 0.25;
+                if (raw <= 0.5) return 0.5;
+                if (raw <= 1) return 1;
+                if (raw <= 2) return 2;
+                if (raw <= 5) return 5;
+                if (raw <= 10) return 10;
+                return Math.ceil(raw / 5) * 5;
+            }
+
+            function prepareCanvas() {
+                var rect = canvasShell.getBoundingClientRect();
+                var w = Math.max(100, Math.floor(rect.width || canvasShell.clientWidth || 320));
+                var h = w;
+                var dpr = Math.min(window.devicePixelRatio || 1, 2);
+                var pxW = Math.floor(w * dpr);
+                var pxH = Math.floor(h * dpr);
+                if (canvas.width !== pxW || canvas.height !== pxH) {
+                    canvas.width = pxW;
+                    canvas.height = pxH;
+                }
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                return { w: w, h: h };
+            }
+
+            function createViewport(dims) {
+                var pad = 16;
+                var plotSpan = Math.max(40, dims.w - pad * 2);
+                var safeHalf = Math.max(0.2, Math.min(100, viewHalfSpan));
+                var scale = plotSpan / (safeHalf * 2);
+                var cxPx = dims.w / 2;
+                var cyPx = dims.h / 2;
+                return {
+                    w: dims.w,
+                    h: dims.h,
+                    scale: scale,
+                    minX: viewCenterX - (dims.w / 2) / scale,
+                    maxX: viewCenterX + (dims.w / 2) / scale,
+                    minY: viewCenterY - (dims.h / 2) / scale,
+                    maxY: viewCenterY + (dims.h / 2) / scale,
+                    toPxX: function (x) { return cxPx + (x - viewCenterX) * scale; },
+                    toPxY: function (y) { return cyPx - (y - viewCenterY) * scale; },
+                    toMathX: function (px) { return viewCenterX + (px - cxPx) / scale; },
+                    toMathY: function (py) { return viewCenterY - (py - cyPx) / scale; }
+                };
+            }
+
+            /* ================================================================
+               8. UI y mensajes
+            ================================================================ */
+            function stopAnimations() {
+                if (rafId !== null) { cancelAnimationFrame(rafId); rafId = null; }
+                if (loopRafId !== null) { cancelAnimationFrame(loopRafId); loopRafId = null; }
+                isLoopPlaying = false;
+                toggleAnimIcon.innerHTML = '&#9654;';
+                toggleAnimLabel.textContent = 'Animar';
+            }
+
+            function showNotice(type, msg) {
+                noticeBox.className = 'notice-box ' + type;
+                noticeBox.textContent = msg;
+            }
+
+            function clearNotice() {
+                noticeBox.className = 'notice-box hidden';
+                noticeBox.textContent = '';
+            }
+
+            function showFeedback(type, msg) {
+                feedbackBox.className = 'feedback-box ' + type;
+                feedbackBox.textContent = msg;
+            }
+
+            function clearFeedback() {
+                feedbackBox.className = 'feedback-box hidden';
+                feedbackBox.textContent = '';
+            }
+
+            function formatParamA(val) {
+                if (currentEq && currentEq.paramConfig && currentEq.paramConfig.step <= 0.05) {
+                    return val.toFixed(2);
+                }
+                return val.toFixed(1);
+            }
+
+            function updateFormulaUI(eq) {
+                if (!eq) {
+                    formulaMeta.classList.add('hidden');
+                    presetBadge.textContent = '';
+                    presetSubtitle.textContent = '';
+                    formulaDisplay.className = 'formula-text empty-msg';
+                    formulaDisplay.textContent = EMPTY_FORMULA_TEXT;
+                    canvasShell.classList.remove('night');
+                    for (var i = 0; i < presetChips.length; i++) {
+                        presetChips[i].classList.remove('active');
+                    }
+                    paramPanel.classList.add('hidden');
+                    return;
+                }
+
+                formulaMeta.classList.remove('hidden');
+                presetBadge.textContent = eq.name || 'Ecuación personalizada';
+                if (eq.subtitle) {
+                    presetSubtitle.textContent = eq.subtitle;
+                    presetSubtitle.style.display = 'inline';
+                } else {
+                    presetSubtitle.textContent = '';
+                    presetSubtitle.style.display = 'none';
+                }
+
+                if (eq.formulaLines && eq.formulaLines.length > 0) {
+                    formulaDisplay.className = 'formula-stack';
+                    formulaDisplay.innerHTML = '';
+                    for (var k = 0; k < eq.formulaLines.length; k++) {
+                        var line = eq.formulaLines[k];
+                        var row = document.createElement('div');
+                        row.className = 'formula-line';
+                        var tagEl = document.createElement('span');
+                        tagEl.className = 'formula-line-tag';
+                        tagEl.innerHTML = line.tag;
+                        var exprEl = document.createElement('span');
+                        exprEl.innerHTML = line.html;
+                        row.appendChild(tagEl);
+                        row.appendChild(exprEl);
+                        formulaDisplay.appendChild(row);
+                    }
+                } else {
+                    formulaDisplay.className = 'formula-text';
+                    formulaDisplay.innerHTML = eq.formulaHtml || '';
+                }
+
+                if (eq.isNight) canvasShell.classList.add('night');
+                else canvasShell.classList.remove('night');
+
+                for (var j = 0; j < presetChips.length; j++) {
+                    var chip = presetChips[j];
+                    if (chip.getAttribute('data-preset') === eq.id) chip.classList.add('active');
+                    else chip.classList.remove('active');
+                }
+
+                if (eq.paramConfig) {
+                    paramPanel.classList.remove('hidden');
+                    paramSlider.min = String(eq.paramConfig.min);
+                    paramSlider.max = String(eq.paramConfig.max);
+                    paramSlider.step = String(eq.paramConfig.step);
+                    paramSlider.value = String(paramA);
+                    paramValue.textContent = 'a = ' + formatParamA(paramA);
+                    paramCaption.textContent = eq.paramConfig.caption || '';
+                } else {
+                    paramPanel.classList.add('hidden');
+                }
+            }
+
+            /* ================================================================
+               9. Renderizado del plano y de las ecuaciones
+            ================================================================ */
+            function drawGridAndAxes(view, isNight) {
+                if (isNight) {
+                    var grad = ctx.createRadialGradient(
+                        view.w * 0.5, view.h * 0.48, view.w * 0.05,
+                        view.w * 0.5, view.h * 0.5, view.w * 0.72
+                    );
+                    grad.addColorStop(0, '#151b36');
+                    grad.addColorStop(1, '#0b1021');
+                    ctx.fillStyle = grad;
+                    ctx.fillRect(0, 0, view.w, view.h);
+                } else {
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(0, 0, view.w, view.h);
+                }
+
+                var step = getNiceTickStep(viewHalfSpan);
+                var minor = step / 2;
+
+                ctx.strokeStyle = isNight ? 'rgba(148, 163, 184, 0.14)' : '#f1f5f9';
+                ctx.lineWidth = 1;
+
+                var startX = Math.ceil(view.minX / minor) * minor;
+                for (var gx = startX; gx <= view.maxX; gx += minor) {
+                    var px = view.toPxX(gx);
+                    if (!isFinite(px)) continue;
+                    ctx.beginPath();
+                    ctx.moveTo(px, 0);
+                    ctx.lineTo(px, view.h);
+                    ctx.stroke();
+                }
+
+                var startY = Math.ceil(view.minY / minor) * minor;
+                for (var gy = startY; gy <= view.maxY; gy += minor) {
+                    var py = view.toPxY(gy);
+                    if (!isFinite(py)) continue;
+                    ctx.beginPath();
+                    ctx.moveTo(0, py);
+                    ctx.lineTo(view.w, py);
+                    ctx.stroke();
+                }
+
+                var ox = view.toPxX(0);
+                var oy = view.toPxY(0);
+                var axisColor = isNight ? 'rgba(203, 213, 225, 0.4)' : '#64748b';
+                var labelColor = isNight ? 'rgba(203, 213, 225, 0.68)' : '#64748b';
+
+                ctx.strokeStyle = axisColor;
+                ctx.lineWidth = 1.25;
+
+                if (oy >= 0 && oy <= view.h) {
+                    ctx.beginPath();
+                    ctx.moveTo(0, oy);
+                    ctx.lineTo(view.w, oy);
+                    ctx.stroke();
+
+                    ctx.fillStyle = axisColor;
+                    ctx.beginPath();
+                    ctx.moveTo(view.w - 2, oy);
+                    ctx.lineTo(view.w - 10, oy - 4);
+                    ctx.lineTo(view.w - 10, oy + 4);
+                    ctx.closePath();
+                    ctx.fill();
+
+                    ctx.font = 'italic 600 13px Georgia, serif';
+                    ctx.fillStyle = labelColor;
+                    ctx.textAlign = 'right';
+                    ctx.textBaseline = 'bottom';
+                    ctx.fillText('x', view.w - 8, oy - 7);
+                }
+
+                if (ox >= 0 && ox <= view.w) {
+                    ctx.beginPath();
+                    ctx.moveTo(ox, 0);
+                    ctx.lineTo(ox, view.h);
+                    ctx.stroke();
+
+                    ctx.fillStyle = axisColor;
+                    ctx.beginPath();
+                    ctx.moveTo(ox, 2);
+                    ctx.lineTo(ox - 4, 10);
+                    ctx.lineTo(ox + 4, 10);
+                    ctx.closePath();
+                    ctx.fill();
+
+                    ctx.font = 'italic 600 13px Georgia, serif';
+                    ctx.fillStyle = labelColor;
+                    ctx.textAlign = 'left';
+                    ctx.textBaseline = 'top';
+                    ctx.fillText('y', ox + 9, 6);
+                }
+
+                ctx.font = '500 10.5px system-ui, -apple-system, sans-serif';
+                ctx.fillStyle = labelColor;
+
+                var txStart = Math.ceil(view.minX / step) * step;
+                for (var tx = txStart; tx <= view.maxX; tx += step) {
+                    if (Math.abs(tx) < 1e-6) continue;
+                    var tpx = view.toPxX(tx);
+                    if (tpx < 14 || tpx > view.w - 18) continue;
+                    if (oy >= 0 && oy <= view.h) {
+                        ctx.strokeStyle = axisColor;
+                        ctx.lineWidth = 1;
+                        ctx.beginPath();
+                        ctx.moveTo(tpx, oy - 3.5);
+                        ctx.lineTo(tpx, oy + 3.5);
+                        ctx.stroke();
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'top';
+                        ctx.fillText(String(Number(tx.toFixed(2))), tpx, oy + 6);
+                    }
+                }
+
+                var tyStart = Math.ceil(view.minY / step) * step;
+                for (var ty = tyStart; ty <= view.maxY; ty += step) {
+                    if (Math.abs(ty) < 1e-6) continue;
+                    var tpy = view.toPxY(ty);
+                    if (tpy < 16 || tpy > view.h - 14) continue;
+                    if (ox >= 0 && ox <= view.w) {
+                        ctx.strokeStyle = axisColor;
+                        ctx.lineWidth = 1;
+                        ctx.beginPath();
+                        ctx.moveTo(ox - 3.5, tpy);
+                        ctx.lineTo(ox + 3.5, tpy);
+                        ctx.stroke();
+                        ctx.textAlign = 'right';
+                        ctx.textBaseline = 'middle';
+                        ctx.fillText(String(Number(ty.toFixed(2))), ox - 6, tpy);
+                    }
+                }
+            }
+
+            function drawTipDot(x, y) {
+                if (!isFinite(x) || !isFinite(y)) return;
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(x, y, 8, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(244, 63, 94, 0.24)';
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(x, y, 4.2, 0, Math.PI * 2);
+                ctx.fillStyle = '#be123c';
+                ctx.fill();
+                ctx.lineWidth = 1.5;
+                ctx.strokeStyle = '#ffffff';
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            function ensureHeartMask() {
+                if (heartMaskReady) return;
+                var w = 360, h = 360;
+                heartMaskCanvas.width = w;
+                heartMaskCanvas.height = h;
+                var img = heartMaskCtx.createImageData(w, h);
+                var data = img.data;
+                var minX = -1.7, maxX = 1.7, minY = -1.4, maxY = 2.0;
+                for (var py = 0; py < h; py++) {
+                    var y = maxY - (py / (h - 1)) * (maxY - minY);
+                    for (var px = 0; px < w; px++) {
+                        var x = minX + (px / (w - 1)) * (maxX - minX);
+                        var dy = y - Math.pow(Math.abs(x), 2 / 3);
+                        var val = x * x + dy * dy;
+                        if (val <= 1.0) {
+                            var idx = (py * w + px) * 4;
+                            if (val > 0.91) {
+                                data[idx] = 190; data[idx + 1] = 18; data[idx + 2] = 60; data[idx + 3] = 255;
+                            } else {
+                                var t = val / 0.91;
+                                data[idx] = Math.round(251 - t * 26);
+                                data[idx + 1] = Math.round(113 - t * 84);
+                                data[idx + 2] = Math.round(133 - t * 61);
+                                data[idx + 3] = 225;
+                            }
+                        }
+                    }
+                }
+                heartMaskCtx.putImageData(img, 0, 0);
+                heartMaskReady = true;
+            }
+
+            function ensureTeAmoHeartMask() {
+                if (teAmoMaskReady) return;
+                var w = 320, h = 320;
+                teAmoMaskCanvas.width = w;
+                teAmoMaskCanvas.height = h;
+                var img = teAmoMaskCtx.createImageData(w, h);
+                var data = img.data;
+                var minX = -1.35, maxX = 1.35, minY = -1.25, maxY = 1.45;
+                for (var py = 0; py < h; py++) {
+                    var y = maxY - (py / (h - 1)) * (maxY - minY);
+                    for (var px = 0; px < w; px++) {
+                        var x = minX + (px / (w - 1)) * (maxX - minX);
+                        var val = implicitHeartFn(x, y);
+                        if (val <= 0) {
+                            var idx = (py * w + px) * 4;
+                            if (val > -0.065) {
+                                data[idx] = 159; data[idx + 1] = 18; data[idx + 2] = 57; data[idx + 3] = 255;
+                            } else {
+                                var t = Math.min(1, Math.max(0, (1.3 - y) / 2.5));
+                                data[idx] = Math.round(244 - t * 19);
+                                data[idx + 1] = Math.round(63 - t * 34);
+                                data[idx + 2] = Math.round(94 - t * 22);
+                                data[idx + 3] = 240;
+                            }
+                        }
+                    }
+                }
+                teAmoMaskCtx.putImageData(img, 0, 0);
+                teAmoMaskReady = true;
+            }
+
+            function drawImplicitHeartContour(view, strokeStyle, lineWidth, alpha) {
+                ensureImplicitHeartSegments();
+                ctx.save();
+                ctx.globalAlpha = alpha === undefined ? 1 : alpha;
+                ctx.strokeStyle = strokeStyle;
+                ctx.lineWidth = lineWidth;
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                for (var i = 0; i < implicitHeartSegments.length; i++) {
+                    var seg = implicitHeartSegments[i];
+                    var x1 = view.toPxX(seg[0][0]);
+                    var y1 = view.toPxY(seg[0][1]);
+                    var x2 = view.toPxX(seg[1][0]);
+                    var y2 = view.toPxY(seg[1][1]);
+                    if (!isFinite(x1) || !isFinite(y1) || !isFinite(x2) || !isFinite(y2)) continue;
+                    ctx.moveTo(x1, y1);
+                    ctx.lineTo(x2, y2);
+                }
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            function drawSegments(segs, view, strokeStyle, lineWidth, p) {
+                var maxSegs = Math.max(1, Math.floor(segs.length * p));
+                ctx.save();
+                ctx.strokeStyle = strokeStyle;
+                ctx.lineWidth = lineWidth;
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                for (var i = 0; i < maxSegs; i++) {
+                    var s = segs[i];
+                    var x1 = view.toPxX(s[0][0]);
+                    var y1 = view.toPxY(s[0][1]);
+                    var x2 = view.toPxX(s[1][0]);
+                    var y2 = view.toPxY(s[1][1]);
+                    if (!isFinite(x1) || !isFinite(y1) || !isFinite(x2) || !isFinite(y2)) continue;
+                    ctx.moveTo(x1, y1);
+                    ctx.lineTo(x2, y2);
+                }
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            function renderCustomSet(view, p) {
+                var eqs = currentEq.customEqs;
+                var visibleCount = 0;
+
+                for (var eIdx = 0; eIdx < eqs.length; eIdx++) {
+                    var item = eqs[eIdx];
+                    var env = { x: 0, y: 0, t: 0, a: paramA };
+
+                    if (item.kind === 'parametric') {
+                        var tSamples = 1200;
+                        var tMaxIdx = Math.max(2, Math.floor(tSamples * p));
+                        var tStarted = false;
+                        var tLastX = 0, tLastY = 0;
+                        ctx.save();
+                        ctx.strokeStyle = '#e11d48';
+                        ctx.lineWidth = 2.6;
+                        ctx.lineJoin = 'round';
+                        ctx.lineCap = 'round';
+                        ctx.beginPath();
+                        for (var ti = 0; ti <= tMaxIdx; ti++) {
+                            env.t = item.tMin + ((item.tMax - item.tMin) * ti) / tSamples;
+                            var tx = evalAST(item.xAst, env);
+                            var ty = evalAST(item.yAst, env);
+                            if (!isFinite(tx) || !isFinite(ty)) { tStarted = false; continue; }
+                            var tpx = view.toPxX(tx);
+                            var tpy = view.toPxY(ty);
+                            if (!isFinite(tpx) || !isFinite(tpy)) { tStarted = false; continue; }
+                            if (tpx >= -10 && tpx <= view.w + 10 && tpy >= -10 && tpy <= view.h + 10) visibleCount++;
+                            if (!tStarted) { ctx.moveTo(tpx, tpy); tStarted = true; }
+                            else ctx.lineTo(tpx, tpy);
+                            tLastX = tpx; tLastY = tpy;
+                        }
+                        if (tStarted) {
+                            ctx.stroke();
+                            if (p >= 1) {
+                                ctx.closePath();
+                                ctx.fillStyle = 'rgba(225, 29, 72, 0.14)';
+                                ctx.fill();
+                            }
+                        }
+                        ctx.restore();
+                        if (p < 1 && tStarted) drawTipDot(tLastX, tLastY);
+                        continue;
+                    }
+
+                    if (item.kind === 'inequality') {
+                        var w = 220, h = 220;
+                        var cacheKey = currentEq.raw + '|' + eIdx + '|' + view.minX.toFixed(3) + '|' + view.maxX.toFixed(3) + '|' + paramA.toFixed(3);
+                        if (customMaskCacheKey !== cacheKey || customMaskCanvas.width !== w) {
+                            customMaskCanvas.width = w;
+                            customMaskCanvas.height = h;
+                            var img = customMaskCtx.createImageData(w, h);
+                            var data = img.data;
+                            var hits = 0;
+                            for (var py = 0; py < h; py++) {
+                                var my = view.maxY - (py / (h - 1)) * (view.maxY - view.minY);
+                                for (var px = 0; px < w; px++) {
+                                    var mx = view.minX + (px / (w - 1)) * (view.maxX - view.minX);
+                                    env.x = mx; env.y = my;
+                                    if (!item.testRestrictions(env)) continue;
+                                    var ok = true;
+                                    for (var o = 0; o < item.ops.length; o++) {
+                                        var lv = evalAST(item.astParts[o], env);
+                                        var rv = evalAST(item.astParts[o + 1], env);
+                                        if (!compareValues(lv, item.ops[o], rv)) { ok = false; break; }
+                                    }
+                                    if (ok) {
+                                        hits++;
+                                        var idx = (py * w + px) * 4;
+                                        data[idx] = 225; data[idx + 1] = 29; data[idx + 2] = 72; data[idx + 3] = 152;
+                                    }
+                                }
+                            }
+                            customMaskCtx.putImageData(img, 0, 0);
+                            customMaskCacheKey = cacheKey;
+                            item._lastHits = hits;
+                        }
+                        visibleCount += (item._lastHits || 0);
+                        ctx.save();
+                        ctx.globalAlpha = Math.min(1, p * 1.1);
+                        ctx.drawImage(customMaskCanvas, 0, 0, view.w, view.h);
+                        ctx.restore();
+                        continue;
+                    }
+
+                    if (item.kind === 'implicit') {
+                        var segs = buildMarchingSquares(
+                            function (x, y) {
+                                env.x = x; env.y = y;
+                                return evalAST(item.lhsAst, env) - evalAST(item.rhsAst, env);
+                            },
+                            view.minX, view.maxX, view.minY, view.maxY, 110,
+                            function (cx, cy) { env.x = cx; env.y = cy; return item.testRestrictions(env); }
+                        );
+                        visibleCount += segs.length;
+                        if (segs.length > 0) drawSegments(segs, view, '#e11d48', 2.6, p);
+                        continue;
+                    }
+
+                    if (item.kind === 'polar') {
+                        var pSamples = 1200;
+                        var pMaxIdx = Math.max(2, Math.floor(pSamples * p));
+                        var started = false;
+                        var lastPx = 0, lastPy = 0;
+                        ctx.save();
+                        ctx.strokeStyle = '#e11d48';
+                        ctx.lineWidth = 2.4;
+                        ctx.lineJoin = 'round';
+                        ctx.lineCap = 'round';
+                        ctx.beginPath();
+                        for (var si = 0; si <= pMaxIdx; si++) {
+                            var th = (item.maxTheta * si) / pSamples;
+                            env.t = th; env.x = 0; env.y = 0;
+                            if (!item.testRestrictions(env)) { started = false; continue; }
+                            var r = evalAST(item.ast, env);
+                            if (!isFinite(r)) { started = false; continue; }
+                            var spx = view.toPxX(r * Math.cos(th));
+                            var spy = view.toPxY(r * Math.sin(th));
+                            if (!isFinite(spx) || !isFinite(spy)) { started = false; continue; }
+                            if (spx >= -10 && spx <= view.w + 10 && spy >= -10 && spy <= view.h + 10) visibleCount++;
+                            if (!started) { ctx.moveTo(spx, spy); started = true; }
+                            else ctx.lineTo(spx, spy);
+                            lastPx = spx; lastPy = spy;
+                        }
+                        ctx.stroke();
+                        ctx.restore();
+                        if (p < 1 && started) drawTipDot(lastPx, lastPy);
+                        continue;
+                    }
+
+                    if (item.kind === 'explicit_x') {
+                        var ySamples = 600;
+                        var yMaxIdx = Math.max(1, Math.floor(ySamples * p));
+                        var xStarted = false;
+                        var prevXpx = null;
+                        var xLastPx = 0, xLastPy = 0;
+                        ctx.save();
+                        ctx.strokeStyle = '#be123c';
+                        ctx.lineWidth = 2.6;
+                        ctx.lineCap = 'round';
+                        ctx.lineJoin = 'round';
+                        ctx.beginPath();
+                        for (var yi = 0; yi <= yMaxIdx; yi++) {
+                            var yv = view.minY + ((view.maxY - view.minY) * yi) / ySamples;
+                            env.y = yv; env.x = evalAST(item.ast, env);
+                            if (!isFinite(env.x) || !item.testRestrictions(env)) {
+                                xStarted = false; prevXpx = null; continue;
+                            }
+                            var xpx = view.toPxX(env.x);
+                            var ypy = view.toPxY(yv);
+                            if (!isFinite(xpx) || !isFinite(ypy)) { xStarted = false; prevXpx = null; continue; }
+                            if (xpx >= -10 && xpx <= view.w + 10) visibleCount++;
+                            if (prevXpx !== null && Math.abs(xpx - prevXpx) > view.w * 0.65) xStarted = false;
+                            if (!xStarted) { ctx.moveTo(xpx, ypy); xStarted = true; }
+                            else ctx.lineTo(xpx, ypy);
+                            prevXpx = xpx; xLastPx = xpx; xLastPy = ypy;
+                        }
+                        ctx.stroke();
+                        ctx.restore();
+                        if (p < 1 && xStarted) drawTipDot(xLastPx, xLastPy);
+                        continue;
+                    }
+
+                    if (item.kind === 'explicit_y') {
+                        var xSamples = 700;
+                        var xMaxIdx = Math.max(1, Math.floor(xSamples * p));
+                        var yStarted = false;
+                        var prevYpy = null;
+                        var yLastPx = 0, yLastPy = 0;
+                        ctx.save();
+                        ctx.strokeStyle = '#e11d48';
+                        ctx.lineWidth = 2.5;
+                        ctx.lineJoin = 'round';
+                        ctx.lineCap = 'round';
+                        ctx.beginPath();
+                        for (var xi = 0; xi <= xMaxIdx; xi++) {
+                            var xv = view.minX + ((view.maxX - view.minX) * xi) / xSamples;
+                            env.x = xv; env.y = evalAST(item.ast, env);
+                            if (!isFinite(env.y) || !item.testRestrictions(env)) {
+                                yStarted = false; prevYpy = null; continue;
+                            }
+                            var epx = view.toPxX(xv);
+                            var epy = view.toPxY(env.y);
+                            if (!isFinite(epx) || !isFinite(epy)) { yStarted = false; prevYpy = null; continue; }
+                            if (epy >= -10 && epy <= view.h + 10) visibleCount++;
+                            if (prevYpy !== null && Math.abs(epy - prevYpy) > view.h * 0.65) yStarted = false;
+                            if (!yStarted) { ctx.moveTo(epx, epy); yStarted = true; }
+                            else ctx.lineTo(epx, epy);
+                            prevYpy = epy; yLastPx = epx; yLastPy = epy;
+                        }
+                        ctx.stroke();
+                        ctx.restore();
+                        if (p < 1 && yStarted) drawTipDot(yLastPx, yLastPy);
+                    }
+                }
+                return visibleCount;
+            }
+
+            function renderFrame(p, nowMs) {
+                var dims = prepareCanvas();
+                var now = nowMs || (window.performance ? window.performance.now() : Date.now());
+                var view = createViewport(dims);
+                var isNight = currentEq ? currentEq.isNight : false;
+                drawGridAndAxes(view, isNight);
+
+                if (!currentEq || p <= 0) return;
+
+                /* 1. Corazón */
+                if (currentEq.mode === 'heart') {
+                    ensureHeartMask();
+                    var hDestX = view.toPxX(-1.7);
+                    var hDestY = view.toPxY(2.0);
+                    var hDestW = view.toPxX(1.7) - hDestX;
+                    var hDestH = view.toPxY(-1.4) - hDestY;
+                    var topY = view.toPxY(1.68);
+                    var botY = view.toPxY(-1.15);
+                    var revealY = botY - (botY - topY) * p;
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.rect(0, revealY, view.w, view.h - revealY);
+                    ctx.clip();
+                    ctx.drawImage(heartMaskCanvas, hDestX, hDestY, hDestW, hDestH);
+                    ctx.restore();
+                    return;
+                }
+
+                /* 2. Onda de amor */
+                if (currentEq.mode === 'wave_heart') {
+                    var xLim = Math.sqrt(3.3);
+                    var samples = 1400;
+                    var maxIdx = Math.max(1, Math.floor(samples * p));
+                    var started = false;
+                    var lastX = 0, lastY = 0;
+                    ctx.save();
+                    ctx.strokeStyle = '#e11d48';
+                    ctx.lineWidth = 2.25;
+                    ctx.lineJoin = 'round';
+                    ctx.lineCap = 'round';
+                    ctx.beginPath();
+                    for (var i = 0; i <= maxIdx; i++) {
+                        var x = -xLim + (2 * xLim * i) / samples;
+                        var y = Math.pow(Math.abs(x), 2 / 3) + 0.9 * Math.sqrt(Math.max(0, 3.3 - x * x)) * Math.sin(paramA * Math.PI * x);
+                        if (!isFinite(y)) { started = false; continue; }
+                        var px = view.toPxX(x), py = view.toPxY(y);
+                        if (!isFinite(px) || !isFinite(py)) { started = false; continue; }
+                        if (!started) { ctx.moveTo(px, py); started = true; }
+                        else ctx.lineTo(px, py);
+                        lastX = px; lastY = py;
+                    }
+                    ctx.stroke();
+                    ctx.restore();
+                    if (p < 1 && started) drawTipDot(lastX, lastY);
+                    return;
+                }
+
+                /* 3. Tú eres mi flor (12 pétalos) */
+                if (currentEq.mode === 'rose') {
+                    var rSamples = 1600;
+                    var rMaxIdx = Math.max(2, Math.floor(rSamples * p));
+                    var rStarted = false;
+                    var rLastX = 0, rLastY = 0;
+                    ctx.save();
+                    ctx.beginPath();
+                    for (var ri = 0; ri <= rMaxIdx; ri++) {
+                        var th = (Math.PI * 2 * ri) / rSamples;
+                        var r = 4 * Math.cos(6 * th);
+                        var rpx = view.toPxX(r * Math.cos(th));
+                        var rpy = view.toPxY(r * Math.sin(th));
+                        if (!isFinite(rpx) || !isFinite(rpy)) { rStarted = false; continue; }
+                        if (!rStarted) { ctx.moveTo(rpx, rpy); rStarted = true; }
+                        else ctx.lineTo(rpx, rpy);
+                        rLastX = rpx; rLastY = rpy;
+                    }
+                    if (rStarted) {
+                        if (p >= 1) ctx.closePath();
+                        ctx.fillStyle = 'rgba(225, 29, 72, ' + (0.14 * p).toFixed(3) + ')';
+                        ctx.fill();
+                        ctx.strokeStyle = '#be123c';
+                        ctx.lineWidth = 2.4;
+                        ctx.lineJoin = 'round';
+                        ctx.lineCap = 'round';
+                        ctx.stroke();
+                    }
+                    ctx.restore();
+                    if (p < 1 && rStarted) drawTipDot(rLastX, rLastY);
+                    return;
+                }
+
+                /* 4. Te amo (I ♥ U) */
+                if (currentEq.mode === 'te_amo') {
+                    var strokeW = Math.max(4.5, Math.min(8, view.scale * 0.14));
+                    var pI = Math.min(1, p / 0.25);
+                    if (pI > 0) {
+                        var ix = view.toPxX(-3);
+                        var iy1 = view.toPxY(-1.5);
+                        var iy2 = view.toPxY(-1.5 + 3.0 * pI);
+                        ctx.save();
+                        ctx.strokeStyle = '#be123c';
+                        ctx.lineWidth = strokeW;
+                        ctx.lineCap = 'round';
+                        ctx.beginPath();
+                        ctx.moveTo(ix, iy1);
+                        ctx.lineTo(ix, iy2);
+                        ctx.stroke();
+                        ctx.restore();
+                        if (pI < 1) drawTipDot(ix, iy2);
+                    }
+                    var pH = Math.max(0, Math.min(1, (p - 0.25) / 0.45));
+                    if (pH > 0) {
+                        ensureTeAmoHeartMask();
+                        var destX = view.toPxX(-1.35);
+                        var destY = view.toPxY(1.45);
+                        var destW = view.toPxX(1.35) - destX;
+                        var destH = view.toPxY(-1.25) - destY;
+                        var revealTop = destY + destH * (1 - pH);
+                        ctx.save();
+                        ctx.beginPath();
+                        ctx.rect(destX, revealTop, destW, destY + destH - revealTop);
+                        ctx.clip();
+                        ctx.globalAlpha = Math.min(1, 0.35 + pH * 0.65);
+                        ctx.drawImage(teAmoMaskCanvas, destX, destY, destW, destH);
+                        ctx.restore();
+                    }
+                    var pU = Math.max(0, Math.min(1, (p - 0.70) / 0.30));
+                    if (pU > 0) {
+                        var halfU = Math.pow(3, 0.25);
+                        var uxStart = 3 - halfU;
+                        var uxEnd = 3 + halfU;
+                        var uSamples = 300;
+                        var uMaxIdx = Math.max(1, Math.floor(uSamples * pU));
+                        var uLastX = 0, uLastY = 0;
+                        ctx.save();
+                        ctx.strokeStyle = '#be123c';
+                        ctx.lineWidth = strokeW;
+                        ctx.lineCap = 'round';
+                        ctx.lineJoin = 'round';
+                        ctx.beginPath();
+                        for (var ui = 0; ui <= uMaxIdx; ui++) {
+                            var ux = uxStart + ((uxEnd - uxStart) * ui) / uSamples;
+                            var uy = Math.pow(ux - 3, 4) - 1.5;
+                            var upx = view.toPxX(ux), upy = view.toPxY(uy);
+                            if (ui === 0) ctx.moveTo(upx, upy);
+                            else ctx.lineTo(upx, upy);
+                            uLastX = upx; uLastY = upy;
+                        }
+                        ctx.stroke();
+                        ctx.restore();
+                        if (pU < 1) drawTipDot(uLastX, uLastY);
+                    }
+                    return;
+                }
+
+                /* 5. Amor eterno */
+                if (currentEq.mode === 'parametric_heart') {
+                    var phSamples = 1200;
+                    var phTraceP = Math.min(1, p / 0.85);
+                    var phFillP = Math.max(0, Math.min(1, (p - 0.85) / 0.15));
+                    var phMaxIdx = Math.max(2, Math.floor(phSamples * phTraceP));
+                    var phLastX = 0, phLastY = 0;
+                    ctx.save();
+                    ctx.beginPath();
+                    for (var pi = 0; pi <= phMaxIdx; pi++) {
+                        var pt = (Math.PI * 2 * pi) / phSamples;
+                        var pxx = 16 * Math.pow(Math.sin(pt), 3);
+                        var pyy = 13 * Math.cos(pt) - 5 * Math.cos(2 * pt) - 2 * Math.cos(3 * pt) - Math.cos(4 * pt);
+                        var ppx = view.toPxX(pxx);
+                        var ppy = view.toPxY(pyy);
+                        if (pi === 0) ctx.moveTo(ppx, ppy);
+                        else ctx.lineTo(ppx, ppy);
+                        phLastX = ppx; phLastY = ppy;
+                    }
+                    if (phTraceP >= 1) {
+                        ctx.closePath();
+                        if (phFillP > 0) {
+                            ctx.fillStyle = 'rgba(225, 29, 72, ' + (0.2 * phFillP).toFixed(3) + ')';
+                            ctx.fill();
+                        }
+                    }
+                    ctx.strokeStyle = '#e11d48';
+                    ctx.lineWidth = 2.8;
+                    ctx.lineJoin = 'round';
+                    ctx.lineCap = 'round';
+                    ctx.stroke();
+                    ctx.restore();
+                    if (phTraceP < 1) drawTipDot(phLastX, phLastY);
+                    return;
+                }
+
+                /* 6. Flecha de Cupido */
+                if (currentEq.mode === 'cupid') {
+                    var pHeart = Math.min(1, p / 0.35);
+                    ensureTeAmoHeartMask();
+                    var cDestX = view.toPxX(-1.35), cDestY = view.toPxY(1.45);
+                    var cDestW = view.toPxX(1.35) - cDestX;
+                    var cDestH = view.toPxY(-1.25) - cDestY;
+
+                    ctx.save();
+                    ctx.globalAlpha = 0.14 * pHeart;
+                    ctx.drawImage(teAmoMaskCanvas, cDestX, cDestY, cDestW, cDestH);
+                    ctx.restore();
+
+                    drawImplicitHeartContour(view, '#e11d48', 3.0, pHeart);
+
+                    var a = paramA;
+                    var xTail = -2 + a, xTip = 2 + a;
+                    var yTail = xTail + 0.2, yTip = xTip + 0.2;
+                    var yTipAdj = 2.2 + a;
+                    var hx1 = 1.7 + a, hy1 = 2 * (hx1 - 2 - a) + yTipAdj;
+                    var hx2 = 1.4 + a, hy2 = 0.5 * (hx2 - 2 - a) + yTipAdj;
+
+                    ctx.save();
+                    ctx.globalAlpha = p >= 0.35 ? 1 : Math.min(1, p / 0.35);
+
+                    ctx.strokeStyle = 'rgba(225, 29, 72, 0.26)';
+                    ctx.lineWidth = 7.0;
+                    ctx.lineCap = 'round';
+                    ctx.beginPath();
+                    ctx.moveTo(view.toPxX(hx1), view.toPxY(hy1));
+                    ctx.lineTo(view.toPxX(xTip), view.toPxY(yTip));
+                    ctx.lineTo(view.toPxX(hx2), view.toPxY(hy2));
+                    ctx.stroke();
+
+                    ctx.strokeStyle = '#9f1239';
+                    ctx.lineWidth = 3.0;
+                    ctx.beginPath();
+                    ctx.moveTo(view.toPxX(xTail), view.toPxY(yTail));
+                    ctx.lineTo(view.toPxX(xTip), view.toPxY(yTip));
+                    ctx.stroke();
+
+                    ctx.strokeStyle = '#be123c';
+                    ctx.lineWidth = 3.2;
+                    ctx.lineJoin = 'round';
+                    ctx.beginPath();
+                    ctx.moveTo(view.toPxX(hx1), view.toPxY(hy1));
+                    ctx.lineTo(view.toPxX(xTip), view.toPxY(yTip));
+                    ctx.lineTo(view.toPxX(hx2), view.toPxY(hy2));
+                    ctx.stroke();
+                    ctx.restore();
+                    return;
+                }
+
+                /* 7. Nuestro amor visto en el espacio */
+                if (currentEq.mode === 'constellation') {
+                    ensureBackgroundStars();
+                    for (var bs = 0; bs < bgStars.length; bs++) {
+                        var st = bgStars[bs];
+                        var twBg = 0.65 + 0.35 * Math.sin(now * 0.0022 + st.phase);
+                        var sxp = view.toPxX(st.x);
+                        var syp = view.toPxY(st.y);
+                        if (!isFinite(sxp) || !isFinite(syp)) continue;
+                        ctx.fillStyle = 'rgba(226, 232, 240, ' + (st.alpha * twBg).toFixed(3) + ')';
+                        ctx.beginPath();
+                        ctx.arc(sxp, syp, st.r, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+
+                    drawImplicitHeartContour(view, 'rgba(251, 113, 133, 0.24)', 6.5, p);
+                    drawImplicitHeartContour(view, 'rgba(253, 164, 175, 0.82)', 1.8, p);
+
+                    var leftPx = Math.max(0, Math.floor(view.toPxX(-1.32)));
+                    var rightPx = Math.min(view.w, Math.ceil(view.toPxX(1.32)));
+                    var topPx = Math.max(0, Math.floor(view.toPxY(1.38)));
+                    var bottomPx = Math.min(view.h, Math.ceil(view.toPxY(-1.18)));
+                    var maxR = p * 1.48;
+                    var aVal = paramA;
+
+                    for (var cpy = topPx; cpy <= bottomPx; cpy += 4) {
+                        var yMath = view.toMathY(cpy);
+                        for (var cpx = leftPx; cpx <= rightPx; cpx += 4) {
+                            var xMath = view.toMathX(cpx);
+                            if (p < 1) {
+                                var dist = Math.sqrt(xMath * xMath + (yMath - 0.12) * (yMath - 0.12));
+                                if (dist > maxR) continue;
+                            }
+                            if (implicitHeartFn(xMath, yMath) > 0) continue;
+                            var val = Math.sin(xMath * aVal) * Math.cos(yMath * aVal);
+                            if (val > 0.5) {
+                                var t = (val - 0.5) / 0.5;
+                                var tw = 0.78 + 0.22 * Math.sin(now * 0.005 + xMath * 13 + yMath * 17);
+                                var alpha = Math.min(1, (0.45 + 0.55 * t) * tw);
+                                if (t > 0.65) {
+                                    ctx.fillStyle = 'rgba(255, 248, 225, ' + alpha.toFixed(3) + ')';
+                                    ctx.fillRect(cpx - 1, cpy - 1, 2.8, 2.8);
+                                } else {
+                                    ctx.fillStyle = 'rgba(244, 114, 182, ' + alpha.toFixed(3) + ')';
+                                    ctx.fillRect(cpx, cpy, 2.2, 2.2);
+                                }
+                            }
+                        }
+                    }
+                    return;
+                }
+
+                /* Ecuación personalizada */
+                if (currentEq.mode === 'custom_set') {
+                    var vis = renderCustomSet(view, p);
+                    if (p >= 1 && vis === 0) {
+                        showFeedback('warn', 'No se ve en el rango actual. Prueba alejar el zoom (\u2212) o centrar.');
+                    }
+                }
+            }
+
+            /* ================================================================
+               10. Animaciones y acciones
+            ================================================================ */
+            function getNow() {
+                return window.performance ? window.performance.now() : Date.now();
+            }
+
+            function startParameterLoop() {
+                if (isLoopPlaying || !currentEq || !currentEq.paramConfig) return;
+                stopAnimations();
+                isLoopPlaying = true;
+                toggleAnimIcon.innerHTML = '&#10074;&#10074;';
+                toggleAnimLabel.textContent = 'Pausar';
+                progress = 1;
+                lastLoopNow = getNow();
+
+                if (currentEq.mode === 'wave_heart') {
+                    var normW = Math.max(-1, Math.min(1, (paramA - 9.5) / 8.5));
+                    loopClock = (Math.asin(normW) + Math.PI / 2) / 0.9;
+                } else if (currentEq.mode === 'constellation') {
+                    var normC = Math.max(-1, Math.min(1, (paramA - 17.5) / 7.5));
+                    loopClock = Math.asin(normC) / 0.55;
+                } else {
+                    loopClock = 0;
+                }
+
+                function loopStep(now) {
+                    if (!isLoopPlaying) return;
+                    var dt = Math.min(0.05, (now - lastLoopNow) / 1000);
+                    lastLoopNow = now;
+                    loopClock += dt;
+
+                    if (currentEq.mode === 'wave_heart') {
+                        paramA = 9.5 + 8.5 * Math.sin(loopClock * 0.9 - Math.PI / 2);
+                    } else if (currentEq.mode === 'cupid') {
+                        var cycle = loopClock % 2.7;
+                        if (cycle < 1.8) {
+                            var u = cycle / 1.8;
+                            paramA = -3 + 3 * (1 - Math.pow(1 - u, 3));
+                        } else {
+                            paramA = 0;
+                        }
+                    } else if (currentEq.mode === 'constellation') {
+                        paramA = 17.5 + 7.5 * Math.sin(loopClock * 0.55);
+                    } else if (currentEq.paramConfig) {
+                        var mid = (currentEq.paramConfig.min + currentEq.paramConfig.max) / 2;
+                        var amp = (currentEq.paramConfig.max - currentEq.paramConfig.min) / 2;
+                        paramA = mid + amp * Math.sin(loopClock * 0.8);
+                    }
+
+                    paramSlider.value = String(paramA.toFixed(2));
+                    paramValue.textContent = 'a = ' + formatParamA(paramA);
+                    renderFrame(1, now);
+                    loopRafId = requestAnimationFrame(loopStep);
+                }
+                loopRafId = requestAnimationFrame(loopStep);
+            }
+
+            function startAnimation() {
+                if (!currentEq) {
+                    showNotice('warn', 'Primero elige una ecuación o escribe la tuya.');
+                    return;
+                }
+                clearNotice();
+                clearFeedback();
+                stopAnimations();
+                progress = 0;
+                var duration = currentEq.duration || 1800;
+                var startTime = getNow();
+
+                if (currentEq.mode === 'cupid') {
+                    paramA = -3;
+                    paramSlider.value = '-3';
+                    paramValue.textContent = 'a = -3.00';
+                }
+
+                function step(now) {
+                    var elapsed = now - startTime;
+                    progress = Math.min(1, elapsed / duration);
+
+                    if (currentEq.mode === 'cupid' && progress >= 0.35) {
+                        var flyU = Math.min(1, (progress - 0.35) / 0.65);
+                        paramA = -3 + 3 * (1 - Math.pow(1 - flyU, 3));
+                        paramSlider.value = paramA.toFixed(2);
+                        paramValue.textContent = 'a = ' + formatParamA(paramA);
+                    }
+
+                    renderFrame(progress, now);
+
+                    if (progress < 1) {
+                        rafId = requestAnimationFrame(step);
+                    } else {
+                        rafId = null;
+                        if (currentEq.mode === 'constellation') {
+                            startParameterLoop();
+                        }
+                    }
+                }
+                rafId = requestAnimationFrame(step);
+            }
+
+            function resetPlane() {
+                stopAnimations();
+                clearNotice();
+                clearFeedback();
+                currentEq = null;
+                progress = 0;
+                customMaskCacheKey = '';
+                resetViewportToEq(null);
+                updateFormulaUI(null);
+                renderFrame(0, getNow());
+            }
+
+            function selectPreset(id) {
+                try {
+                    var eq = PRESETS[id];
+                    if (!eq) return;
+                    clearNotice();
+                    clearFeedback();
+                    stopAnimations();
+                    currentEq = eq;
+                    if (eq.paramConfig) paramA = eq.paramConfig.initial;
+                    resetViewportToEq(eq);
+                    updateFormulaUI(eq);
+                    startAnimation();
+                } catch (err) {
+                    showNotice('error', 'Error al cargar la ecuación.');
+                }
+            }
+
+            function handleCustomPlot(e) {
+                if (e && e.preventDefault) e.preventDefault();
+                try {
+                    var raw = equationInput.value;
+                    var eq = parseEquationInput(raw);
+                    clearNotice();
+                    stopAnimations();
+                    customMaskCacheKey = '';
+                    currentEq = eq;
+                    if (eq.paramConfig) paramA = eq.paramConfig.initial;
+                    resetViewportToEq(eq);
+                    updateFormulaUI(eq);
+                    showFeedback('success', 'Ecuación graficada');
+                    startAnimation();
+                } catch (err) {
+                    showFeedback('error', err && err.message ? err.message : 'No se pudo interpretar la ecuación. Revisa la sintaxis.');
+                }
+            }
+
+            /* ================================================================
+               11. Eventos de usuario
+            ================================================================ */
+            runBtn.addEventListener('click', startAnimation);
+            resetBtn.addEventListener('click', resetPlane);
+
+            zoomInBtn.addEventListener('click', function () {
+                viewHalfSpan = Math.max(0.4, viewHalfSpan * 0.72);
+                customMaskCacheKey = '';
+                renderFrame(progress, getNow());
+            });
+
+            zoomOutBtn.addEventListener('click', function () {
+                viewHalfSpan = Math.min(80, viewHalfSpan / 0.72);
+                customMaskCacheKey = '';
+                renderFrame(progress, getNow());
+            });
+
+            zoomResetBtn.addEventListener('click', function () {
+                resetViewportToEq(currentEq);
+                customMaskCacheKey = '';
+                renderFrame(progress, getNow());
+            });
+
+            canvas.addEventListener('pointerdown', function (e) {
+                isDragging = true;
+                dragStartX = e.clientX;
+                dragStartY = e.clientY;
+                dragStartCenterX = viewCenterX;
+                dragStartCenterY = viewCenterY;
+                canvas.classList.add('dragging');
+                if (canvas.setPointerCapture) {
+                    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+                }
+            });
+
+            canvas.addEventListener('pointermove', function (e) {
+                if (!isDragging) return;
+                var w = Math.max(100, canvasShell.clientWidth || 320);
+                var scale = Math.max(40, w - 32) / (viewHalfSpan * 2);
+                var dxPx = e.clientX - dragStartX;
+                var dyPx = e.clientY - dragStartY;
+                viewCenterX = dragStartCenterX - dxPx / scale;
+                viewCenterY = dragStartCenterY + dyPx / scale;
+                customMaskCacheKey = '';
+                renderFrame(progress, getNow());
+            });
+
+            function endDrag() {
+                isDragging = false;
+                canvas.classList.remove('dragging');
+            }
+            canvas.addEventListener('pointerup', endDrag);
+            canvas.addEventListener('pointercancel', endDrag);
+            canvas.addEventListener('pointerleave', endDrag);
+
+            canvas.addEventListener('wheel', function (e) {
+                e.preventDefault();
+                var factor = e.deltaY > 0 ? 1.16 : 0.86;
+                viewHalfSpan = Math.max(0.4, Math.min(80, viewHalfSpan * factor));
+                customMaskCacheKey = '';
+                renderFrame(progress, getNow());
+            }, { passive: false });
+
+            customForm.addEventListener('submit', handleCustomPlot);
+
+            for (var i = 0; i < presetChips.length; i++) {
+                presetChips[i].addEventListener('click', function () {
+                    selectPreset(this.getAttribute('data-preset'));
+                });
+            }
+
+            paramSlider.addEventListener('input', function () {
+                stopAnimations();
+                paramA = parseFloat(paramSlider.value);
+                paramValue.textContent = 'a = ' + formatParamA(paramA);
+                customMaskCacheKey = '';
+                progress = 1;
+                renderFrame(1, getNow());
+            });
+
+            toggleAnimBtn.addEventListener('click', function () {
+                if (isLoopPlaying) {
+                    stopAnimations();
+                } else {
+                    startParameterLoop();
+                }
+            });
+
+            window.addEventListener('resize', function () {
+                if (resizeTimer !== null) clearTimeout(resizeTimer);
+                resizeTimer = setTimeout(function () {
+                    resizeTimer = null;
+                    renderFrame(progress, getNow());
+                }, 60);
+            });
+
+            /* Inicialización segura inmediata al final de <body> */
+            updateFormulaUI(null);
+            renderFrame(0, getNow());
+        })();
+    </script>
+</body>
+</html>
